@@ -1,0 +1,183 @@
+# tla-checkers-bench
+
+Does a TLA+ model checker other than TLC check Quint models correctly, and
+faster? This benchmark runs nine of them on TLA+ generated from a Quint
+model, Oubliette's (a design for keeping secrets out of reach between calls,
+whose Quint sources are in `corpus/quint/`). TLC is both the oracle and the
+baseline. The results are the evidence behind a future TLA+ model-checking
+skill.
+
+## The question
+
+Between October and December 2026 about ten new TLA+ model checkers
+appeared, each claiming 3× to 4,600× TLC's speed. Every figure is its
+author's, on hand-written tlaplus/Examples specs. TLA+ generated from Quint
+is different: Apalache's `Variants` module makes a variant a function from
+its one tag string, so a state variable holds functions of different
+domains, and an `Apalache.tla` with recursive operators comes along. So the
+first question is which checkers accept such a spec and give TLC's answer,
+and only then which is faster.
+
+## Checkers
+
+| Checker | Version | Kind |
+| --- | --- | --- |
+| TLC (oracle, baseline) | tla2tools 1.8.0; and the TLC inside Apalache 0.62.4 that Quint runs | Java, explicit state, fingerprints and queue on disk |
+| tlx (tlaplus-x/tlx) | 0.3.2 | Rust: interpreter, Cranelift JIT or generated C |
+| tla-mc (ddalton/tla-mc) | 0.4.3 | Rust: interpreter, closures, or generated Rust |
+| warpspec | 0.4.0 | Rust, Cranelift JIT (CPU only here) |
+| Manyan | 0.31.1 (git `f12c2ae`) | C11 interpreter, optional JIT through cc |
+| Diodor | 0.2.0 (git `9c6007a`) | Rust: AST and bytecode VM, exact state identity |
+| TLA-ts | npm `tla` 0.0.23 | TLC reimplemented in TypeScript |
+| everystate | 0.4.13 | Rust interpreter |
+| Quint's Veil backend | Quint 0.35.0, Veil `57447722e7f2` | compiled checker on Quint directly |
+
+Left out, each for a reason: tlx for Elixir (a front end that runs TLC);
+tlaplusplus (silent soundness bugs found as late as v1.2.34, October 2026);
+tla-rs by bbcvc (3 stars, in memory only, checked only against recorded TLC
+output); quint-check (archived 2026-12-09; it ran TLA-ts); Apalache's bounded
+mode (already too slow on this encoding, and a different question); the
+tla-mc forks; warpspec on GPU (no NVIDIA GPU here).
+
+## Corpus
+
+Oubliette's 14 short configurations (`corpus/oubliette/`), exported from
+Quint 0.35.0 through Apalache 0.62.4 by `scripts/export-corpus.sh`:
+
+- `design_core`: the core holds (`safety`), exhaustively: 2,796,770
+  distinct states, depth 41;
+- `design_fork`, `design_secretmem`, `design_fallback`: break
+  `childNoInheritedUse` (Oubliette's finding F1) at depth 16, after 5.2 to
+  10 million distinct states;
+- ten mutants `m_*`: each breaks its invariant, at depth 3 to 8.
+
+Each configuration is a directory with the module, its `.cfg` (`INIT
+q_init`, `NEXT q_step`, `INVARIANT q_inv`, `CHECK_DEADLOCK FALSE`, as Quint
+runs TLC with `-deadlock`), and Apalache's `Apalache.tla` and `Variants.tla`
+(Apache License 2.0, `corpus/LICENSE-apalache`). Each module is byte for byte
+what `quint verify --backend tlc` hands to TLC. `corpus/SOURCE` records the
+hashes of the Quint sources and the tool versions, `corpus/SHA256SUMS` the
+exported files.
+
+## Method
+
+1. Oracle: TLC 1.8.0 on one worker (multi-worker TLC can miscount distinct
+   states: tlc-020 in Konnov's "Who Checks the Model Checkers", arXiv
+   2612.06013), into `oracle/oubliette.json`.
+2. Admission, on the laptop (Intel i7-1260P, 15 GB): the checkers on 13
+   configurations (`design_core` was left to the rig), 4 workers, in a container without network and capped at
+   8 GB, 30 min per run. A run matches when its verdict and violated
+   invariant, and for `design_core` its distinct states and depth, equal the
+   oracle's.
+3. Timing, on the rig (AMD EPYC 7502P, 32 cores, 64 threads, 503 GB):
+   `design_core` on 1, 8, 32 and 64 workers, `design_fork` on 1 and 32, the
+   other violating configurations on 32, TLC as Quint runs it on 64. N
+   workers are pinned to N whole cores; a warm-up, then 5 timed runs (3 past
+   2 min, 1 past 20 min), 1 h per run, each started on an idle machine.
+
+A run that does not match the oracle is a mismatch, never a timing. Times
+are wall times of the whole process, start-up included; a checker's build
+for a spec (tla-mc `-compile`, Veil) is left out: it happens in the warm-up
+and is cached.
+
+## Results
+
+The records and their analysis are in the lab notebook (`lab/notebook.md`):
+the oracle (exp-001), admission (exp-002) and timing (exp-003, 1,184 runs).
+
+**Correctness.** No checker gave a wrong answer: every run that finished
+agrees with TLC. TLA-ts refuses the whole corpus (it rejects `Apalache.tla`,
+a RECURSIVE operator with an operator parameter); Diodor refuses the three
+configurations that use Quint's `fold` (its level analysis hits a call-depth
+limit). TLC on several workers always counted 2,796,770 states: no sign of
+tlc-020 here.
+
+**`design_core`, the whole state space.** Median wall time in seconds, and
+speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GB heap):
+
+| Checker | 1 worker | 8 workers | 32 workers | 64 workers | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| tla-mc `-compile` | 667 (4.6×) | 86 (4.6×) | **22.6** (5.1×) | **18.1** (6.1×) | 0.4–1.5 GiB |
+| Veil (Quint) | **345** (8.8×) | **65** (6.0×) | 36 (3.2×) | 35 (3.2×) | 0.4–0.7 GiB |
+| Manyan `-jit` | 1,651 (1.8×) | 225 (1.7×) | 69 (1.7×) | 66 (1.7×) | 0.7–3.5 GiB |
+| Manyan | 1,715 (1.8×) | 227 (1.7×) | 68 (1.7×) | 67 (1.7×) | 0.7–3.4 GiB |
+| tla-mc | 1,594 (1.9×) | 228 (1.7×) | 94 (1.2×) | 76 (1.5×) | 0.4–1.4 GiB |
+| everystate | 2,205 (1.4×) | 290 (1.3×) | 81 (1.4×) | 76 (1.5×) | 1.5–2.7 GiB |
+| TLC tuned | 3,045 | 391 | 116 | 111 | 7.9–8.2 GiB |
+| TLC as Quint runs it | | | | 115 (0.97×) | 3.8 GiB |
+| tlx `-tlc` | > 1 h | 828 (0.47×) | 252 (0.46×) | 210 (0.53×) | 2.2–12.1 GiB |
+| tlx | > 1 h | 889 (0.44×) | 276 (0.42×) | 228 (0.49×) | 11.2–12.2 GiB |
+| warpspec | > 1 h | > 1 h | 1,629 (0.07×) | 1,448 (0.08×) | 2.7–2.9 GiB |
+| Diodor | refused | refused | refused | refused | |
+
+**Finding F1's counterexample**, 32 workers (`design_fork`;
+`design_secretmem` and `design_fallback`, with twice the states, rank the
+checkers in much the same order: exp-003):
+
+| Checker | `design_fork` | Peak RSS |
+| --- | ---: | ---: |
+| tla-mc `-compile` | **5.9** (2.6×) | 3.4 GiB |
+| TLC tuned | 15.2 | 3.6 GiB |
+| Manyan | 19.1 (0.79×) | 5.2 GiB |
+| tla-mc | 23.0 (0.66×) | 3.3 GiB |
+| everystate | 25.1 (0.60×) | 4.3 GiB |
+| Veil (Quint) | 73 (0.21×) | 5.5 GiB |
+| tlx | 141 (0.11×) | 10.4–11.6 GiB |
+| Diodor | 351 (0.04×) | 16.9 GiB |
+| warpspec | 412 (0.04×) | 4.8 GiB |
+
+**Mutants.** Every checker finds each mutant's counterexample in 0.0 to 2.7
+s, start-up included, except tlx's default mode (8 to 39 s, spent on its
+reduction analysis). From a cold cache, tla-mc `-compile` adds about 19 s of
+compilation per spec, and Veil about a minute (measured on a loaded laptop).
+
+**What this means for a Quint user.** tla-mc with `-compile` is the fastest
+checker on many cores, by 1.8 to 6 times TLC, with a fraction of its memory.
+Veil, which Quint already ships, is the fastest on few cores for an
+exhaustive search, but slow to find a deep counterexample. Manyan,
+everystate and tla-mc's interpreter are steadily 1.2 to 1.9 times TLC on the
+search of the whole space. tlx, Diodor and warpspec are slower than TLC on
+many workers (tlx is 1.1 to 1.2 times TLC on `design_fork` with one), and
+TLA-ts cannot read it. How TLC is run hardly matters: as
+Quint runs it, it is within 4% of the tuned TLC.
+
+TLC on 64 workers is bimodal: a third of its runs take a quarter to a
+third longer, from TLC's own work, not another process (exp-004); the table
+gives the median. Open (`backlog.md`): why warpspec is slow here; reports to
+the checkers' authors (`findings/`); what TLC does in its slow runs.
+
+## Layout
+
+- `corpus/`: the frozen inputs (above).
+- `oracle/`: the oracle's records and `oubliette.json`.
+- `checkers/`: one adapter per checker (version, command, output parser,
+  what is compared), and the checkers' container (`Containerfile`).
+- `bench/`: one run (`run.sh`, `record.py`, the parsers), admission
+  (`admit.sh`, `in-container.sh`), timing (`timing.sh`), scoring
+  (`rescore.py`) and tables (`summary.py`).
+- `scripts/`: the export, the oracle, the rig's toolchains.
+- `findings/`: what the checkers do wrong on this corpus, each with a
+  reproduction.
+- `lab/`: the recorded runs and their analysis.
+
+## Running
+
+On the laptop, with Quint's Apalache in `~/.quint` (`quint verify` installs
+it) and Oubliette checked out beside this repository:
+
+    npm ci                                   # Quint 0.35.0, pinned
+    scripts/export-corpus.sh --check         # corpus/; same TLA+ as quint verify --backend tlc
+    podman build -t tla-checkers-bench-checkers -f checkers/Containerfile checkers
+    bench/admit.sh                           # _runs/admission.jsonl
+
+On the rig (Ubuntu 24.04, x86-64), with Veil's compiled checkers copied into
+`_runs/cache/veil/` from the laptop's admission:
+
+    scripts/rig-setup.sh && . scripts/rig-env.sh
+    scripts/oracle.sh -j 14                  # oracle/: TLC on one worker, 8 GB of heap each
+    bench/timing.sh -t 3600 tlc:tuned tla-mc:compile -- design_core:1,8,32,64
+
+Then, anywhere:
+
+    bench/rescore.py RECORDS.jsonl           # match or not, per cell
+    bench/summary.py RECORDS.jsonl           # median times, memory, speed-ups

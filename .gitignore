@@ -1,0 +1,6 @@
+node_modules/
+_apalache-out/
+_runs/
+_tools/
+scripts/rig-env.sh
+__pycache__/

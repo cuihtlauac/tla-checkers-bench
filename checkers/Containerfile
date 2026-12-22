@@ -1,0 +1,55 @@
+# The third-party checkers at their pinned versions (README, "Checkers"),
+# built and run in rootless podman on the laptop (CLAUDE.md). Ubuntu 24.04 is
+# the rig's system. bench/in-container.sh runs them with --network=none.
+#
+#   podman build -t tla-checkers-bench-checkers -f checkers/Containerfile checkers
+#
+# TLC and Quint (Veil) run outside: they are the tools Oubliette already
+# uses.
+FROM docker.io/library/ubuntu:24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates curl git pkg-config python3 time xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# Rust 1.100.1, Diodor's minimum: rustup-init checked against its published
+# sha256
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
+ARG RUSTUP_URL=https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init
+RUN curl -fsSLO "$RUSTUP_URL" \
+    && echo "$(curl -fsSL "$RUSTUP_URL.sha256" | cut -d' ' -f1)  rustup-init" | sha256sum -c - \
+    && chmod +x rustup-init \
+    && ./rustup-init -y --no-modify-path --profile minimal --default-toolchain 1.100.1 \
+    && rm rustup-init
+
+# Node 22 for TLA-ts: the laptop's version, checked against nodejs.org's
+# SHASUMS256.txt
+ARG NODE=v22.22.1
+RUN curl -fsSLO "https://nodejs.org/dist/$NODE/node-$NODE-linux-x64.tar.xz" \
+    && curl -fsSL "https://nodejs.org/dist/$NODE/SHASUMS256.txt" \
+       | grep " node-$NODE-linux-x64.tar.xz\$" | sha256sum -c - \
+    && tar -xJf "node-$NODE-linux-x64.tar.xz" -C /opt \
+    && ln -s "/opt/node-$NODE-linux-x64/bin/"* /usr/local/bin/ \
+    && rm "node-$NODE-linux-x64.tar.xz"
+
+# crates.io, exact versions, with their lock files
+RUN cargo install --locked tlx@0.3.2
+RUN cargo install --locked tla-mc@0.4.3
+RUN cargo install --locked warpspec@0.4.0
+RUN cargo install --locked everystate@0.4.13
+# Diodor: neither tagged 0.2.0 nor on crates.io; main at "Prepare 0.2.0 for
+# crates.io (#7)"
+RUN cargo install --locked --git https://github.com/enode/diodor \
+      --rev 9c6007a5beb5c8d11edfc8b89b15b3518c5db75f diodor
+# Manyan: the C11 command line at tag v0.31.1 (the crate of that name is a
+# library)
+RUN git clone https://github.com/soasme/manyan /src/manyan \
+    && cd /src/manyan && git checkout f12c2ae3cd6092b3c874b1e9fc555e874093424c \
+    && make manyan && install -m 755 manyan /usr/local/bin/manyan
+# TLA-ts: npm, exact version; the package declares no install scripts
+RUN npm install -g --ignore-scripts tla@0.0.23 \
+    && ln -s "/opt/node-$NODE-linux-x64/bin/tla" /usr/local/bin/tla
+
+# tla-mc -compile builds generated Rust against its installed sources: offline,
+# from cargo's cache filled above
+ENV CARGO_NET_OFFLINE=true

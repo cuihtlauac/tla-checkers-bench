@@ -1,0 +1,7 @@
+Oubliette: spec/oubliette_mc.qnt and the modules it imports
+8dc768f990b16064e83f2fbff4a287d5a7f34d29a4bdd71c5b5518a80998b888  spec/oubliette.qnt
+ffd46918592eb9e0d601889dc17ded5452d6325477d5c799271882eb6f6d9583  spec/oubliette_types.qnt
+d6a64bc911dbcdd5815ade509ab86830f00d87e4cce67f60068aec7402fdb765  spec/oubliette_mc.qnt
+Quint: 0.35.0
+Apalache: 0.62.4, apalache.jar e5223915507b65cc5f1638bd037ede60f8a4fc1644aff46355779f9b05df9262
+Apalache.tla, Variants.tla: from apalache.jar, Apache License 2.0 (LICENSE-apalache)

@@ -1,0 +1,14 @@
+design_core safety
+design_fork childNoInheritedUse
+design_secretmem childNoInheritedUse
+design_fallback childNoInheritedUse
+m_wipe_on_destroy noWipeUnderHolder
+m_epoch_reuse tokenReachesOwn
+m_plain_fresh_release filledNotZero
+m_no_atfork lockOwnerLive
+m_blocking_exit_lock lockOwnerLive
+m_no_child_check childNoInheritedUse
+m_export_after_destroy noExportAfterDestroy
+m_bytes_generator confinement
+m_unlocked_headers safetyButLock
+m_double_release noReleaseUnderflow
