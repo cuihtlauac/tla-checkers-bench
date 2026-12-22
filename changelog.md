@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-12-22: the README's figure, and TLC's counterexample search
+
+- `bench/plot.py` draws the README's figure from exp-003's records
+  (`figures/speedup-light.svg`, `-dark.svg`, a `<picture>` that follows the
+  reader's colour scheme): each checker's speed-up over TLC, on one worker
+  and on all 64 threads, for `design_core` and for `design_fork`'s
+  counterexample. Colours from the dataviz reference palette, validated as
+  an ordinal pair in each mode. `bench/summary.py`'s medians are now a
+  function (`cells`) both scripts use; its output is unchanged.
+- exp-005, a second reading of exp-003's records: on 32 workers TLC stops
+  after 36 to 38% of the states the other checkers explore before the
+  depth-16 counterexample, and is slower per state than five of them; that
+  is why it is second there. TLC as Quint runs it twice returned a
+  counterexample longer than the shortest. The README says so (a headline,
+  states explored and rate in the counterexample table).
+
 ## 2026-12-22: timing done, results recorded, ready to publish
 
 - Timing on the rig (exp-003): 1,184 runs, 2026-12-20 14:49 to 2026-12-22

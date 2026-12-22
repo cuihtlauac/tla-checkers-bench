@@ -17,3 +17,7 @@ correction is a new entry that links to the one it supersedes.
 - 2026-12-22, exp-004: TLC on `design_core` with 64 workers, rerun beside a
   process sampler (rig): its slow runs are TLC's own work, not another
   user's. [results/2026-12-22-exp-004-tlc-64-workers.md](results/2026-12-22-exp-004-tlc-64-workers.md)
+- 2026-12-22, exp-005: exp-003's counterexample runs, by states explored:
+  TLC on many workers stops after a third of the states the others explore,
+  slower per state than five of them.
+  [results/2026-12-22-exp-005-counterexample-search.md](results/2026-12-22-exp-005-counterexample-search.md)

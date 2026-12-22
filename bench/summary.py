@@ -22,29 +22,26 @@ from record import status  # noqa: E402
 from rescore import compare_of, depth_of  # noqa: E402
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--oracle", default="oracle/oubliette.json")
-    p.add_argument("--config")
-    p.add_argument("records", nargs="+")
-    a = p.parse_args()
-    with open(a.oracle) as f:
-        oracle = json.load(f)
-    cells = {}
-    for path in a.records:
+def cells(paths, oracle, config=None):
+    """{(config, workers): {"checker:mode": cell}}, where a cell is a tuple
+    (median wall s, n, min, max, median RSS GiB, only the warm-up) for the
+    matching runs, else the last run's status: ">TIMEOUT" for a timeout,
+    "killed", "refused" for an error."""
+    runs_of = {}
+    for path in paths:
         with open(path) as f:
             for line in f:
                 r = json.loads(line)
-                if a.config and r["config"] != a.config:
+                if config and r["config"] != config:
                     continue
                 r = {**r, "depth": depth_of(r)}
                 st, _ = status(r, oracle.get(r["config"]), r["exit_code"], compare_of(r),
                                r.get("wall_s"), r.get("timeout_s"))
                 key = (r["config"], r["workers"])
-                cells.setdefault(key, {}).setdefault(f"{r['checker']}:{r['mode']}", []).append((st, r))
-    for (config, workers) in sorted(cells):
-        rows = cells[(config, workers)]
-        out = {}
+                runs_of.setdefault(key, {}).setdefault(f"{r['checker']}:{r['mode']}", []).append((st, r))
+    result = {}
+    for key, rows in runs_of.items():
+        out = result[key] = {}
         for cm, runs in rows.items():
             ok = [r for st, r in runs if st == "match"]
             timed = [r for r in ok if r.get("tags", {}).get("warmup") != "yes"] or ok
@@ -57,6 +54,20 @@ def main():
                 st, r = runs[-1]
                 out[cm] = {"timeout": f">{r['timeout_s']}", "killed": "killed",
                            "error": "refused"}.get(st, st)
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--oracle", default="oracle/oubliette.json")
+    p.add_argument("--config")
+    p.add_argument("records", nargs="+")
+    a = p.parse_args()
+    with open(a.oracle) as f:
+        oracle = json.load(f)
+    table = cells(a.records, oracle, a.config)
+    for (config, workers) in sorted(table):
+        out = table[(config, workers)]
         tlc = out.get("tlc:tuned")
         base = tlc[0] if isinstance(tlc, tuple) else None
         print(f"\n{config}, {workers} worker{'s' if workers > 1 else ''}")

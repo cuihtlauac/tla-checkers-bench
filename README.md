@@ -83,7 +83,27 @@ and is cached.
 ## Results
 
 The records and their analysis are in the lab notebook (`lab/notebook.md`):
-the oracle (exp-001), admission (exp-002) and timing (exp-003, 1,184 runs).
+the oracle (exp-001), admission (exp-002), timing (exp-003, 1,184 runs),
+TLC's slow runs on 64 workers (exp-004) and the counterexample searches
+(exp-005).
+
+**In short.** TLC is easy to beat by a little and hard to beat by a lot. On
+the search of the whole state space, four of the eight other checkers are
+faster than TLC on every number of workers, by 1.2 to 8.8 times: nowhere
+near the orders of magnitude some announced. On a deep counterexample with many
+workers only tla-mc `-compile` is faster, and not because TLC is fast: its
+parallel search stops after a third of the states the others explore, at
+the price of a counterexample that can be longer than the shortest
+(exp-005).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/speedup-dark.svg">
+  <img src="figures/speedup-light.svg" alt="Speed-up over TLC (log scale) of each checker, on one worker and on all 64 threads. Whole state space: tla-mc -compile 4.6× and 6.1×, Veil 8.8× and 3.2×, Manyan, tla-mc and everystate 1.4× to 1.9×, tlx and warpspec slower than TLC, Diodor refuses. First counterexample: on one worker every checker but warpspec and Diodor beats TLC, by up to 5.2×; on 32 workers only tla-mc -compile does, 2.6×.">
+</picture>
+
+Each row is a checker: a ring for one worker, a dot for all 64 hardware
+threads, on a log scale where TLC tuned is 1×. `bench/plot.py` draws it
+from exp-003's records; the tables below give every value.
 
 **Correctness.** No checker gave a wrong answer: every run that finished
 agrees with TLC. TLA-ts refuses the whole corpus (it rejects `Apalache.tla`,
@@ -110,21 +130,31 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GB heap):
 | warpspec | > 1 h | > 1 h | 1,629 (0.07×) | 1,448 (0.08×) | 2.7–2.9 GiB |
 | Diodor | refused | refused | refused | refused | |
 
-**Finding F1's counterexample**, 32 workers (`design_fork`;
-`design_secretmem` and `design_fallback`, with twice the states, rank the
-checkers in much the same order: exp-003):
+**Finding F1's counterexample**, 32 workers (`design_fork`: 5,183,425
+states up to the violating depth; `design_secretmem` and `design_fallback`,
+with twice the states, rank the checkers in much the same order: exp-003,
+exp-005). Median seconds and speed-up over TLC, the distinct states
+explored before stopping, and the rate:
 
-| Checker | `design_fork` | Peak RSS |
-| --- | ---: | ---: |
-| tla-mc `-compile` | **5.9** (2.6×) | 3.4 GiB |
-| TLC tuned | 15.2 | 3.6 GiB |
-| Manyan | 19.1 (0.79×) | 5.2 GiB |
-| tla-mc | 23.0 (0.66×) | 3.3 GiB |
-| everystate | 25.1 (0.60×) | 4.3 GiB |
-| Veil (Quint) | 73 (0.21×) | 5.5 GiB |
-| tlx | 141 (0.11×) | 10.4–11.6 GiB |
-| Diodor | 351 (0.04×) | 16.9 GiB |
-| warpspec | 412 (0.04×) | 4.8 GiB |
+| Checker | `design_fork` | States explored | States/s | Peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| tla-mc `-compile` | **5.9** (2.6×) | 5.30 M | 0.90 M | 3.4 GiB |
+| TLC tuned | 15.2 | **1.86 M** | 0.12 M | 3.6 GiB |
+| Manyan | 19.1 (0.79×) | 5.18 M | 0.27 M | 5.2 GiB |
+| tla-mc | 23.0 (0.66×) | 5.34 M | 0.23 M | 3.3 GiB |
+| everystate | 25.1 (0.60×) | 5.18 M | 0.21 M | 4.3 GiB |
+| Veil (Quint) | 73 (0.21×) | 13.26 M | 0.18 M | 5.5 GiB |
+| tlx | 141 (0.11×) | 5.34–5.66 M | 0.04 M | 10.4–11.6 GiB |
+| Diodor | 351 (0.04×) | 5.18 M | 0.01 M | 16.9 GiB |
+| warpspec | 412 (0.04×) | 5.18 M | 0.01 M | 4.8 GiB |
+
+TLC's parallel search does not finish a depth before it starts the next,
+so it meets the depth-16 violation early; the others keep breadth-first
+order to the end of the level. On one worker every checker explores the
+same 5,183,425 states but Veil (8.76 M), and five checkers beat TLC, by up
+to 5.2× (tla-mc `-compile`). On 64 workers, TLC as Quint runs it twice
+returned a counterexample of 17 or 18 states where 16 is the shortest;
+every other run returned a shortest one.
 
 **Mutants.** Every checker finds each mutant's counterexample in 0.0 to 2.7
 s, start-up included, except tlx's default mode (8 to 39 s, spent on its
@@ -132,13 +162,15 @@ reduction analysis). From a cold cache, tla-mc `-compile` adds about 19 s of
 compilation per spec, and Veil about a minute (measured on a loaded laptop).
 
 **What this means for a Quint user.** tla-mc with `-compile` is the fastest
-checker on many cores, by 1.8 to 6 times TLC, with a fraction of its memory.
-Veil, which Quint already ships, is the fastest on few cores for an
-exhaustive search, but slow to find a deep counterexample. Manyan,
-everystate and tla-mc's interpreter are steadily 1.2 to 1.9 times TLC on the
-search of the whole space. tlx, Diodor and warpspec are slower than TLC on
-many workers (tlx is 1.1 to 1.2 times TLC on `design_fork` with one), and
-TLA-ts cannot read it. How TLC is run hardly matters: as
+checker on many cores, by 1.8 to 6 times TLC in time and 6.5 to 7.3 times
+per state, with a fraction of its memory. Veil, which Quint already ships,
+is the fastest on few cores for an exhaustive search, but slow to find a
+deep counterexample. Manyan, everystate and tla-mc's interpreter are
+steadily 1.2 to 1.9 times TLC on the search of the whole space, and faster
+per state on the counterexamples too, where TLC's search order still puts it
+ahead of them on many workers. tlx, Diodor and warpspec are slower than TLC
+on many workers (tlx is 1.1 to 1.2 times TLC on `design_fork` with one),
+and TLA-ts cannot read the corpus. How TLC is run hardly matters: as
 Quint runs it, it is within 4% of the tuned TLC.
 
 TLC on 64 workers is bimodal: a third of its runs take a quarter to a
@@ -154,11 +186,12 @@ the checkers' authors (`findings/`); what TLC does in its slow runs.
   what is compared), and the checkers' container (`Containerfile`).
 - `bench/`: one run (`run.sh`, `record.py`, the parsers), admission
   (`admit.sh`, `in-container.sh`), timing (`timing.sh`), scoring
-  (`rescore.py`) and tables (`summary.py`).
+  (`rescore.py`), tables (`summary.py`) and the figure (`plot.py`).
 - `scripts/`: the export, the oracle, the rig's toolchains.
 - `findings/`: what the checkers do wrong on this corpus, each with a
   reproduction.
 - `lab/`: the recorded runs and their analysis.
+- `figures/`: the README's figure, light and dark.
 
 ## Running
 
@@ -181,3 +214,4 @@ Then, anywhere:
 
     bench/rescore.py RECORDS.jsonl           # match or not, per cell
     bench/summary.py RECORDS.jsonl           # median times, memory, speed-ups
+    bench/plot.py RECORDS.jsonl              # figures/speedup-{light,dark}.svg
