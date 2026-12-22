@@ -21,3 +21,7 @@ correction is a new entry that links to the one it supersedes.
   TLC on many workers stops after a third of the states the others explore,
   slower per state than five of them.
   [results/2026-12-22-exp-005-counterexample-search.md](results/2026-12-22-exp-005-counterexample-search.md)
+- 2026-12-22, exp-006: TLC to a fixed depth on `design_fork` (rig): 5,162,914
+  states up to depth 15, 8,706,328 up to 16; the oracle's 5,183,425 is where
+  TLC stops, 20,511 states into depth 16, which supersedes exp-005's reading.
+  [results/2026-12-22-exp-006-design-fork-levels.md](results/2026-12-22-exp-006-design-fork-levels.md)

@@ -130,8 +130,9 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GB heap):
 | warpspec | > 1 h | > 1 h | 1,629 (0.07×) | 1,448 (0.08×) | 2.7–2.9 GiB |
 | Diodor | refused | refused | refused | refused | |
 
-**Finding F1's counterexample**, 32 workers (`design_fork`: 5,183,425
-states up to the violating depth; `design_secretmem` and `design_fallback`,
+**Finding F1's counterexample**, 32 workers (`design_fork`: TLC on one
+worker stops after 5,183,425 states, the 5,162,914 up to depth 15 and the
+first 20,511 it finds at depth 16; `design_secretmem` and `design_fallback`,
 with twice the states, rank the checkers in much the same order: exp-003,
 exp-005). Median seconds and speed-up over TLC, the distinct states
 explored before stopping, and the rate:
@@ -149,10 +150,12 @@ explored before stopping, and the rate:
 | warpspec | 412 (0.04×) | 5.18 M | 0.01 M | 4.8 GiB |
 
 TLC's parallel search does not finish a depth before it starts the next,
-so it meets the depth-16 violation early; the others keep breadth-first
-order to the end of the level. On one worker every checker explores the
-same 5,183,425 states but Veil (8.76 M), and five checkers beat TLC, by up
-to 5.2× (tla-mc `-compile`). On 64 workers, TLC as Quint runs it twice
+so it meets the depth-16 violation early. Manyan, everystate, Diodor and
+warpspec stop where TLC on one worker stops, at the same state, on any
+number of workers: their searches keep TLC's one-worker order (exp-006).
+On one worker every checker explores the same 5,183,425 states but Veil
+(8.76 M, more than all 8.71 M states up to depth 16), and five checkers
+beat TLC, by up to 5.2× (tla-mc `-compile`). On 64 workers, TLC as Quint runs it twice
 returned a counterexample of 17 or 18 states where 16 is the shortest;
 every other run returned a shortest one.
 

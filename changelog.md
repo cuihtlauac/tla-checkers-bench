@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-22: what `design_fork`'s count counts
+
+- exp-006: TLC on one worker, with a depth constraint and no invariant,
+  counts 5,162,914 states of `design_fork` up to depth 15 and 8,706,328
+  up to 16. The oracle's 5,183,425 is every state up to depth 15 plus the
+  20,511 TLC found at depth 16 before it stopped at the violation, not
+  "the states up to the violating depth". The four checkers that report it
+  exactly on 32 workers stop at TLC's own stopping state. The README's
+  counterexample section is corrected; exp-005's reading is superseded on
+  that point; Veil's 8.76 M is all of depth 16 and some more.
+
 ## 2026-12-22: the README's figure, and TLC's counterexample search
 
 - `bench/plot.py` draws the README's figure from exp-003's records
