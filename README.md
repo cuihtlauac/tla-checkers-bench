@@ -218,3 +218,9 @@ Then, anywhere:
     bench/rescore.py RECORDS.jsonl           # match or not, per cell
     bench/summary.py RECORDS.jsonl           # median times, memory, speed-ups
     bench/plot.py RECORDS.jsonl              # figures/speedup-{light,dark}.svg
+
+## License
+
+Apache License 2.0 (`LICENSE`), for everything here: scripts, adapters,
+records, prose and figures. The corpus's `Apalache.tla` and `Variants.tla`
+are Apalache's, under the same license (`corpus/LICENSE-apalache`).

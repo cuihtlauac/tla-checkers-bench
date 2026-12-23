@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-23: Apache License 2.0
+
+- `LICENSE`: the Apache License 2.0, for the whole repository; the README's
+  "License" section says so. It is the license of the Apalache modules the
+  corpus already carries.
+
 ## 2026-12-22: what `design_fork`'s count counts
 
 - exp-006: TLC on one worker, with a depth constraint and no invariant,
