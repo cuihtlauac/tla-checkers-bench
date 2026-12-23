@@ -21,7 +21,9 @@ runs.
   tag), recorded with its flags in each result. No `curl | sh` installers;
   read a package's top-level build script or postinstall before building it.
   Third-party checkers are built and admitted in rootless podman on the
-  laptop.
+  laptop. Méharée, the author's own, has no release yet: it is pinned by
+  its commit and the hash of its sources, and its adapter refuses a
+  checkout with uncommitted changes; it runs on the host, as Veil does.
 - **Only documented flags.** Each checker runs with its defaults and with its
   documented fast mode, as separate columns; nothing undocumented is tuned.
 - **Quint runs one Apalache server at a time,** on port 8833 here (Oubliette
