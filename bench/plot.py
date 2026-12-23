@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Draw the README's figure: each checker's speed-up over TLC, on one worker
-and on all 64 hardware threads, for the search of the whole state space
-(design_core) and for the first counterexample (design_fork).
+and on many workers on all 64 hardware threads (64 on design_core, 32 on
+design_fork), for the search of the whole state space (design_core) and for
+the first counterexample (design_fork).
 
   bench/plot.py [--oracle oracle/oubliette.json] [-o DIR] RECORDS.jsonl...
+
+The README's figure is drawn from every timed run on the rig, the records
+of exp-003, exp-004 and exp-007, pooled per cell.
 
 Writes DIR/speedup-light.svg and DIR/speedup-dark.svg (default DIR:
 figures), one per colour scheme, for a <picture> element. The speed-up is
@@ -93,7 +97,8 @@ def svg(sp, order, t):
            f'font-family=\'{FONT}\'>',
            '<title id="t">Speed-up over TLC on Oubliette\'s Quint model</title>',
            '<desc id="d">For each checker, its speed over TLC tuned (log scale), on '
-           'one worker and on all 64 hardware threads, for the search of the whole '
+           'one worker and on many workers on all 64 hardware threads (64 workers on '
+           'the whole state space, 32 on the counterexample), for the search of the whole '
            'state space and for the first counterexample. The README\'s tables give '
            'every value.</desc>',
            f'<rect width="{W}" height="{h}" rx="8" fill="{t["surface"]}"/>',

@@ -53,17 +53,21 @@ for c, r in sorted(latest.items()):
     oracle[c] = {k: r[k] for k in ("verdict", "violated", "distinct", "generated",
                                    "depth", "trace_length", "trace_actions")}
     oracle[c]["tlc"] = r["version"]
-    # the configuration's lines of corpus/SHA256SUMS, hashed as bench/run.sh does
+    # the hash of the corpus the run read (bench/run.sh: the configuration's
+    # lines of corpus/SHA256SUMS), which must be today's
     with open("corpus/SHA256SUMS") as f:
         lines = [l for l in f if f" ./oubliette/{c}/" in l]
-    oracle[c]["corpus"] = hashlib.sha256("".join(lines).encode()).hexdigest()
+    now = hashlib.sha256("".join(lines).encode()).hexdigest()
+    oracle[c]["corpus"] = r["corpus"]
+    if r["corpus"] != now:
+        bad.append(f"{c}: run on corpus {r['corpus'][:12]}, corpus/SHA256SUMS gives {now[:12]}")
 with open(out_file, "w") as f:
     json.dump(oracle, f, indent=1, sort_keys=True)
     f.write("\n")
 for c, o in sorted(oracle.items()):
     print(f"{c:24} {o['verdict']:9} distinct={o['distinct']} depth={o['depth']} trace={o['trace_length']}")
 if bad:
-    print("NOT AS IN OUBLIETTE'S README:\n  " + "\n  ".join(bad))
+    print("NOT AS IN OUBLIETTE'S README, OR NOT ON TODAY'S CORPUS:\n  " + "\n  ".join(bad))
     sys.exit(1)
 print(f"oracle: {len(oracle)} configurations, as in Oubliette's README")
 EOF

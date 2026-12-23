@@ -8,8 +8,9 @@ the oracle as it is now (a run made before the oracle existed says
 "no-oracle"). The table has one row per checker and mode, one column per
 configuration, or per configuration and worker count when the records have
 several. A cell is the worst status of its runs, warm-ups included: "="
-match, "X" mismatch, "?" unchecked (counts not printed), "T" timeout, "K"
-killed before the timeout (memory), "E" error, "-" no oracle, "." no run.
+match, "X" mismatch, "?" unchecked (counts or counterexample length not
+printed), "T" timeout, "K" killed before the timeout (memory), "E" error,
+"-" no oracle, "." no run.
 Every run that is not a match is listed under the table with its reason.
 
 Two rules apply to records made before the adapters carried them:

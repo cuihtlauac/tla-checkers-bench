@@ -2,6 +2,44 @@
 
 Newest first.
 
+## 2026-12-23: a review of the method and the results (exp-008)
+
+- A review (Fable) found the checks claimed more than they checked. Every
+  configuration has one invariant, `q_inv`, so on a violation "agrees with
+  TLC" meant "found a violation". `bench/record.py` now also requires a
+  counterexample no shorter than the oracle's, a shortest one; no recorded
+  run changes status. Every non-TLC counterexample has exactly the shortest
+  length; Manyan's, everystate's and warpspec's (rerun on the 13
+  violations with the fixed parser) are TLC's very trace. The README and
+  CLAUDE.md say what a violation is compared on.
+- `bench/parse_tlc.py` cut action names at the first space (warpspec's
+  `startOp(0, 0)` became `startOp(0,`, TLC's `<Initial predicate>`
+  `Initial`); it reads the whole name now, without TLC's source location.
+- The oracle's `corpus` field was the hash of the whole `SHA256SUMS`
+  (from a harness before the first commit), and `scripts/oracle.sh`
+  overwrote it with today's per-configuration hash, so it attested
+  nothing. The oracle is rerun on all 14 configurations on today's corpus;
+  `oracle.sh` keeps the run's hash and refuses one that is not today's.
+- warpspec's documented `jit` and `rustc` backends (modes of
+  `checkers/warpspec.sh` now) refuse all 14 configurations; only `auto` is
+  timed, as before.
+- Veil's checkers, built on the laptop and run on the rig, are plain x86-64
+  (Lake's `relWithDebInfo`, no `-march`, no AVX instruction): no handicap.
+- One pooling rule: every matching timed run of a cell, from exp-003,
+  exp-004 and exp-007. Tuned TLC on `design_core` with 64 workers becomes
+  113 s (10 runs), which moves that column's speed-ups by about 2%
+  (tla-mc `-compile` 6.2×); `bench/plot.py` draws the figure from the same
+  records.
+- README: admission as it happened (Veil on the host, uncapped; three
+  cells admitted on the rig); every mode in the `design_fork` table
+  (Manyan `-jit`, both tlx modes, Diodor `--fingerprint`); the number of
+  runs behind each median; `design_secretmem` and `design_fallback` as one
+  search; tla-mc `-compile`'s memory, more than TLC's on the
+  counterexamples; Veil's compile times; GiB; the figure's 32 workers on
+  `design_fork`; TLC's default checkpoint.
+- exp-006's two TLC outputs are in `lab/results/`, and the notebook's
+  header says which entries have raw records.
+
 ## 2026-12-23: Apache License 2.0
 
 - `LICENSE`: the Apache License 2.0, for the whole repository; the README's

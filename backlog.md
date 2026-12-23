@@ -9,10 +9,13 @@ takes 116 s, and over an hour with 1 and 8 workers; 412 s on `design_fork`
 and 784 to 787 s on `design_secretmem` and `design_fallback` with 32, where
 TLC takes 15 and 27 s; on the laptop, 1,337 s
 on `design_fork` (others 75 to 430 s). Its log says only "interpreter
-promoted: longer than 25 ms". On the laptop, time `warpspec check` on a
-mid-size configuration with each documented `--cpu-backend` (`interp`, `jit`,
-`rustc`) to find which engine runs and whether one is fast; if the slowness
-is warpspec's, write it up in `findings/` for an upstream report.
+promoted: longer than 25 ms". Its `jit` and `rustc` backends refuse all 14
+configurations (exp-008), on an `\E` that "forks inside" over interned
+values or on a variant's value ("expected a value of [Rec(...)], got
+Fun(...)"); so `auto` presumably interprets throughout. Check that with
+`interp` on `design_fork` (the same time as `auto` would settle it), and
+write the refusals and the slowness up in `findings/` for an upstream
+report, with the smallest configuration that shows each refusal.
 
 ## Report the findings upstream
 
@@ -25,11 +28,11 @@ The README has the results (correctness, `design_core` against workers,
 F1's counterexample, the mutants, what they mean for a Quint user). Left:
 per checker, what a Quint user needs (install, flags, constructs accepted,
 caveats): the evidence for the skill. Veil's compile times
-(`_runs/cache/veil/*/build_s`: 111 to 205 s for the `design_*`
+(`_runs/cache/veil/*/build_s`: 111 to 206 s for the `design_*`
 configurations, 49 to 64 s for the mutants but 5 s for `m_wipe_on_destroy`)
 were measured on the laptop while admission ran, and the rig's Veil checkers
-are those builds copied over: time one build on an idle laptop before
-quoting a figure (the README says only "about a minute" for a mutant).
+are those builds copied over: time one build on an idle laptop, and replace
+the README's figures, which say they were measured under load.
 
 ## What TLC does in its slow runs on 64 workers
 

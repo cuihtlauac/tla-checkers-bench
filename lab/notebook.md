@@ -1,8 +1,10 @@
 # Lab notebook
 
 One entry per recorded experiment, oldest first. Each links to its file in
-`results/`, which holds the raw records (JSON lines, one per run, as
-`bench/run.sh` wrote them) beside it. Results files are append-only: a
+`results/`; an experiment that ran something has its raw records beside it
+(JSON lines, one per run, as `bench/run.sh` wrote them, or the checker's
+own output for a run outside the harness). exp-005 is a reading of
+exp-003's records, with none of its own. Results files are append-only: a
 correction is a new entry that links to the one it supersedes.
 
 - 2026-12-20, exp-001: the oracle, TLC 1.8.0 on one worker over the 14
@@ -31,3 +33,10 @@ correction is a new entry that links to the one it supersedes.
   counterexamples with 32 workers, faster with 64. On several workers TLC,
   however run, often returns a counterexample longer than the shortest.
   [results/2026-12-22-exp-007-tlc-as-quint-runs-it.md](results/2026-12-22-exp-007-tlc-as-quint-runs-it.md)
+- 2026-12-23, exp-008: a review's corrections (rig): the oracle rerun on
+  today's corpus reproduces exp-001; a violation is now also compared on
+  the counterexample's length, and every non-TLC one is a shortest one;
+  warpspec's `jit` and `rustc` backends refuse all 14 configurations;
+  Veil's checkers are generic x86-64; one pooling rule (TLC tuned on 64
+  workers: 113 s). Supersedes exp-001, exp-006 and exp-007 on those points.
+  [results/2026-12-23-exp-008-review-corrections.md](results/2026-12-23-exp-008-review-corrections.md)

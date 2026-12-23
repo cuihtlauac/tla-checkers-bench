@@ -10,9 +10,10 @@ runs.
 ## Rules
 
 - **TLC on one worker is the oracle.** Every other run is compared with
-  `oracle/oubliette.json`: verdict, violated invariant, and for a
-  configuration that holds, distinct states and depth. A run that differs is
-  recorded as a mismatch and investigated, never timed.
+  `oracle/oubliette.json`: verdict, violated invariant and, for a
+  violation, a counterexample no shorter than the oracle's (a shortest
+  one); for a configuration that holds, distinct states and depth. A run
+  that differs is recorded as a mismatch and investigated, never timed.
 - **The corpus is frozen.** Never edit `corpus/`; regenerate it with
   `scripts/export-corpus.sh` and check `corpus/SHA256SUMS`. A change of
   Oubliette's spec is a new corpus, with its own hashes in `corpus/SOURCE`.

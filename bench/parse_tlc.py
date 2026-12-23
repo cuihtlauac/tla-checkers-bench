@@ -10,8 +10,10 @@ object with what the benchmark compares:
   left          states left on the queue (last summary line)
   depth         "The depth of the complete state graph search is N"
   trace_length  the number of states of the counterexample
-  trace_actions the action of each state of the counterexample, as TLC
-                names it ("Initial" for the first)
+  trace_actions the action of each state of the counterexample, as the
+                checker names it between "<" and ">", without TLC's
+                " line L, col C to ... of module M" ("Initial predicate"
+                for the first)
   error         the first "Error:" line when the verdict is "error"
 
 Fields a checker does not print are null. Progress lines ("Progress(N)
@@ -52,7 +54,8 @@ def parse(text):
     depth = re.findall(r"depth of the complete state graph search is ([\d,]+)", text)
     if depth:
         out["depth"] = num(depth[-1])
-    states = re.findall(r"^State (\d+):(?: <(\S+))?", text, re.M)
+    states = re.findall(r"^State (\d+):(?: <(.+?)(?: line \d+, col .*)?>)?\s*$",
+                        text, re.M)
     if states:
         out["trace_length"] = int(states[-1][0])
         out["trace_actions"] = [a or None for _, a in states]

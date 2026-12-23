@@ -6,13 +6,16 @@ Called by bench/run.sh; every value comes from the command line. The parsed
 outcome (bench/parse_tlc.py or an adapter's own parser) is read on stdin.
 
 Status:
-  match      verdict as the oracle's; for a configuration that holds, the
-             same distinct states and depth, as far as the adapter says they
-             compare (--compare): "all" (both), "distinct" (TLC on several
-             workers, whose depth "might differ across runs"), "verdict"
-             (tlx's default mode, whose reductions change the counts)
+  match      verdict as the oracle's; for a violation, the same invariant
+             and a counterexample no shorter than the oracle's (a shortest
+             one); for a configuration that holds, the same distinct states
+             and depth, as far as the adapter says they compare (--compare):
+             "all" (both), "distinct" (TLC on several workers, whose depth
+             "might differ across runs"), "verdict" (tlx's default mode,
+             whose reductions change the counts)
   mismatch   anything that differs from the oracle
   unchecked  the verdict matches but the checker does not print the counts
+             or the counterexample's length
   timeout    the run was stopped by the timeout
   killed     killed (SIGKILL) before the timeout: the memory cap or the OOM
              killer
@@ -68,6 +71,14 @@ def status(parsed, oracle, rc, compare, wall=None, timeout=None):
     if parsed["verdict"] == "violation":
         if parsed["violated"] != oracle["violated"]:
             return "mismatch", f"violated {parsed['violated']}, oracle {oracle['violated']}"
+        # Every configuration has one invariant, q_inv, so the name says
+        # little. The oracle's counterexample is a shortest one (TLC on one
+        # worker searches breadth-first): a shorter one is wrong.
+        if parsed.get("trace_length") is None:
+            return "unchecked", "counterexample length not printed"
+        if parsed["trace_length"] < oracle["trace_length"]:
+            return "mismatch", (f"counterexample of {parsed['trace_length']} states,"
+                                f" the shortest has {oracle['trace_length']}")
         return "match", None
     if compare == "verdict":
         return "match", "counts not comparable in this mode"
