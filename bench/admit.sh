@@ -8,9 +8,9 @@
 # Defaults: 4 workers (the laptop's performance cores), 1800 s, every
 # checker and mode below, every configuration, the violating ones first. The
 # container's checkers run through bench/in-container.sh (no network, MEM
-# cap); Veil runs on the host, in a systemd scope with the same memory cap
-# (uncapped, it took 9.2 GB on design_secretmem and ran the laptop out of
-# memory on design_fallback).
+# cap); Veil and Méharée run on the host, in a systemd scope with the same
+# memory cap (uncapped, Veil took 9.2 GB on design_secretmem and ran the
+# laptop out of memory on design_fallback).
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -31,7 +31,8 @@ while [ $# -gt 0 ] && [ "$1" != -- ]; do checkers+=("$1"); shift; done
 # rig, where every timed run is compared with the oracle, admits it.
 [ ${#checkers[@]} -gt 0 ] || checkers=(tlx:tlc tla-mc:default
   tla-mc:compile warpspec:tlc everystate:default diodor:exact
-  diodor:fingerprint manyan:default manyan:jit tla-ts:default veil:checker)
+  diodor:fingerprint manyan:default manyan:jit tla-ts:default veil:checker
+  meharee:generated)
 configs=("$@")
 [ ${#configs[@]} -gt 0 ] || configs=($(ls corpus/oubliette | grep -v '^design_') \
   design_fork design_secretmem design_fallback design_core)
@@ -45,7 +46,7 @@ for cfg in "${configs[@]}"; do
     # podman takes 8g, systemd only 8G
     run=(systemd-run --user --scope -q -p "MemoryMax=${mem^^}" -p MemorySwapMax=0
       bench/run.sh)
-    [ "$checker" = veil ] || run=(bench/in-container.sh)
+    case $checker in veil|meharee) ;; *) run=(bench/in-container.sh) ;; esac
     "${run[@]}" --timeout "$timeout" --out _runs/admission.jsonl \
       ${mode:+--mode "$mode"} "$checker" "$cfg" "$workers" 2>&1 | grep -v BoltDB
   done

@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-23: Méharée, a tenth checker (exp-009)
+
+- `checkers/meharee.sh`: Méharée, the author's own checker, compiles
+  Oubliette's Quint sources to one OCaml checker per configuration and
+  searches with TLC's algorithms. It is not released, so the adapter pins
+  it by git commit and source hash (`MEHAREE_ROOT`, a checkout with no
+  uncommitted change), builds it once per commit and configuration under
+  `_runs/cache/meharee/`, and records the front end's and the
+  configuration's build in the run that built it. It runs on the host;
+  `bench/admit.sh` admits it there, under the container's memory cap, and
+  `scripts/rig-setup.sh` passes `MEHAREE_SWITCH` and `MEHAREE_ROOT`.
+- Admitted on all 14 configurations (laptop) and timed on the default
+  matrix (rig), 178 runs, all matching the oracle: the fastest on every
+  cell, 13 to 17 times TLC on `design_core`, 5.4 to 5.6 times on the
+  counterexamples with 32 workers. Its generator reads only the
+  constructs Oubliette uses, which the README says wherever the numbers
+  appear.
+- The README's tables and figure have a Méharée row; `bench/plot.py`'s
+  scale goes to 24× for it.
+
 ## 2026-12-23: a review of the method and the results (exp-008)
 
 - A review (Fable) found the checks claimed more than they checked. Every

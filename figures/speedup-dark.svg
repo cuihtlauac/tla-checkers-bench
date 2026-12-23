@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 475" width="920" height="475" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 501" width="920" height="501" role="img" aria-labelledby="t d" font-family='system-ui, -apple-system, "Segoe UI", sans-serif'>
 <title id="t">Speed-up over TLC on Oubliette's Quint model</title>
 <desc id="d">For each checker, its speed over TLC tuned (log scale), on one worker and on many workers on all 64 hardware threads (64 workers on the whole state space, 32 on the counterexample), for the search of the whole state space and for the first counterexample. The README's tables give every value.</desc>
-<rect width="920" height="475" rx="8" fill="#1a1a19"/>
+<rect width="920" height="501" rx="8" fill="#1a1a19"/>
 <text x="24" y="34" font-size="16" font-weight="600" fill="#f0efec">Speed-up over TLC, on Oubliette's Quint model</text>
 <text x="24" y="55" font-size="12.5" fill="#c3c2b7">Median wall time; TLC tuned = 1×, log scale. AMD EPYC 7502P, 32 cores, 64 threads.</text>
 <circle cx="30" cy="76" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
@@ -10,17 +10,18 @@
 <text x="134" y="80" font-size="12.5" fill="#c3c2b7">all 64 threads (64 workers; 32 for the counterexample)</text>
 <path d="M516.0 76 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#898781" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="528" y="80" font-size="12.5" fill="#c3c2b7">stopped at 1 h: at most this fast</text>
-<text x="24" y="136.5" font-size="13" fill="#f0efec">tla-mc -compile</text>
-<text x="24" y="162.5" font-size="13" fill="#f0efec">Veil (Quint)</text>
-<text x="24" y="188.5" font-size="13" fill="#f0efec">Manyan -jit</text>
-<text x="24" y="214.5" font-size="13" fill="#f0efec">Manyan</text>
-<text x="24" y="240.5" font-size="13" fill="#f0efec">tla-mc</text>
-<text x="24" y="266.5" font-size="13" fill="#f0efec">everystate</text>
-<text x="24" y="292.5" font-size="13" fill="#f0efec">tlx -tlc</text>
-<text x="24" y="318.5" font-size="13" fill="#f0efec">tlx</text>
-<text x="24" y="344.5" font-size="13" fill="#f0efec">warpspec</text>
-<text x="24" y="370.5" font-size="13" fill="#f0efec">Diodor</text>
-<text x="24" y="396.5" font-size="13" fill="#f0efec">Diodor --fingerprint</text>
+<text x="24" y="136.5" font-size="13" fill="#f0efec">Méharée</text>
+<text x="24" y="162.5" font-size="13" fill="#f0efec">tla-mc -compile</text>
+<text x="24" y="188.5" font-size="13" fill="#f0efec">Veil (Quint)</text>
+<text x="24" y="214.5" font-size="13" fill="#f0efec">Manyan -jit</text>
+<text x="24" y="240.5" font-size="13" fill="#f0efec">Manyan</text>
+<text x="24" y="266.5" font-size="13" fill="#f0efec">tla-mc</text>
+<text x="24" y="292.5" font-size="13" fill="#f0efec">everystate</text>
+<text x="24" y="318.5" font-size="13" fill="#f0efec">tlx -tlc</text>
+<text x="24" y="344.5" font-size="13" fill="#f0efec">tlx</text>
+<text x="24" y="370.5" font-size="13" fill="#f0efec">warpspec</text>
+<text x="24" y="396.5" font-size="13" fill="#f0efec">Diodor</text>
+<text x="24" y="422.5" font-size="13" fill="#f0efec">Diodor --fingerprint</text>
 <text x="200" y="108" font-size="13" font-weight="600" fill="#f0efec">Whole state space (design_core)</text>
 <line x1="200" x2="516" y1="132" y2="132" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="200" x2="516" y1="158" y2="158" stroke="#2c2c2a" stroke-width="1"/>
@@ -33,55 +34,59 @@
 <line x1="200" x2="516" y1="340" y2="340" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="200" x2="516" y1="366" y2="366" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="200" x2="516" y1="392" y2="392" stroke="#2c2c2a" stroke-width="1"/>
-<line x1="220.0" x2="220.0" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="220.0" y="423" font-size="12" text-anchor="middle" fill="#898781">0.03×</text>
-<line x1="279.5" x2="279.5" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="279.5" y="423" font-size="12" text-anchor="middle" fill="#898781">0.1×</text>
-<line x1="333.8" x2="333.8" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="333.8" y="423" font-size="12" text-anchor="middle" fill="#898781">0.3×</text>
-<line x1="393.2" x2="393.2" y1="119" y2="405" stroke="#383835" stroke-width="1.5"/>
-<text x="393.2" y="423" font-size="12" text-anchor="middle" fill="#898781">1×</text>
-<line x1="447.5" x2="447.5" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="447.5" y="423" font-size="12" text-anchor="middle" fill="#898781">3×</text>
-<line x1="507.0" x2="507.0" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="507.0" y="423" font-size="12" text-anchor="middle" fill="#898781">10×</text>
-<text x="393.2" y="125" font-size="11.5" text-anchor="middle" fill="#c3c2b7">TLC</text>
-<text x="385.2" y="445" font-size="12" text-anchor="end" fill="#898781">← slower than TLC</text>
-<text x="401.2" y="445" font-size="12" fill="#898781">faster →</text>
-<line x1="468.3" x2="483.6" y1="132" y2="132" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="468.3" cy="132" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="483.6" cy="132" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<text x="493.6" y="136.5" font-size="12" text-anchor="start" fill="#c3c2b7">6.2×</text>
-<line x1="500.9" x2="451.1" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="500.9" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="451.1" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<text x="510.9" y="162.5" font-size="12" text-anchor="start" fill="#c3c2b7">8.8×</text>
-<line x1="423.5" x2="419.6" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="423.5" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="419.6" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="421.6" x2="419.4" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="421.6" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="419.4" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="425.2" x2="413.1" y1="236" y2="236" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="425.2" cy="236" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="413.1" cy="236" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="409.2" x2="413.0" y1="262" y2="262" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="409.2" cy="262" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="413.0" cy="262" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="385.0" x2="362.7" y1="288" y2="288" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<path d="M381.0 288 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="385.0" cy="288" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="362.7" cy="288" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="385.0" x2="358.6" y1="314" y2="314" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<path d="M381.0 314 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="385.0" cy="314" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="358.6" cy="314" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="385.0" x2="267.2" y1="340" y2="340" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<path d="M381.0 340 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="385.0" cy="340" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="267.2" cy="340" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<text x="401.2" y="370.5" font-size="12" font-style="italic" fill="#898781">refused the spec</text>
-<text x="401.2" y="396.5" font-size="12" font-style="italic" fill="#898781">refused the spec</text>
+<line x1="200" x2="516" y1="418" y2="418" stroke="#2c2c2a" stroke-width="1"/>
+<line x1="218.1" x2="218.1" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="218.1" y="449" font-size="12" text-anchor="middle" fill="#898781">0.03×</text>
+<line x1="271.7" x2="271.7" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="271.7" y="449" font-size="12" text-anchor="middle" fill="#898781">0.1×</text>
+<line x1="320.7" x2="320.7" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="320.7" y="449" font-size="12" text-anchor="middle" fill="#898781">0.3×</text>
+<line x1="374.4" x2="374.4" y1="119" y2="431" stroke="#383835" stroke-width="1.5"/>
+<text x="374.4" y="449" font-size="12" text-anchor="middle" fill="#898781">1×</text>
+<line x1="423.3" x2="423.3" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="423.3" y="449" font-size="12" text-anchor="middle" fill="#898781">3×</text>
+<line x1="477.0" x2="477.0" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="477.0" y="449" font-size="12" text-anchor="middle" fill="#898781">10×</text>
+<text x="374.4" y="125" font-size="11.5" text-anchor="middle" fill="#c3c2b7">TLC</text>
+<text x="366.4" y="471" font-size="12" text-anchor="end" fill="#898781">← slower than TLC</text>
+<text x="382.4" y="471" font-size="12" fill="#898781">faster →</text>
+<line x1="501.2" x2="488.8" y1="132" y2="132" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="501.2" cy="132" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="488.8" cy="132" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<text x="511.2" y="136.5" font-size="12" text-anchor="start" fill="#c3c2b7">17.2×</text>
+<text x="478.8" y="136.5" font-size="12" text-anchor="end" fill="#c3c2b7">13.0×</text>
+<line x1="442.0" x2="455.9" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="442.0" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="455.9" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="471.4" x2="426.5" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="471.4" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="426.5" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="401.6" x2="398.1" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="401.6" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="398.1" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="400.0" x2="397.9" y1="236" y2="236" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="400.0" cy="236" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="397.9" cy="236" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="403.2" x2="392.2" y1="262" y2="262" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="403.2" cy="262" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="392.2" cy="262" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="388.7" x2="392.2" y1="288" y2="288" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="388.7" cy="288" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="392.2" cy="288" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="366.9" x2="346.8" y1="314" y2="314" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<path d="M362.9 314 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="366.9" cy="314" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="346.8" cy="314" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="366.9" x2="343.1" y1="340" y2="340" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<path d="M362.9 340 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="366.9" cy="340" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="343.1" cy="340" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="366.9" x2="260.7" y1="366" y2="366" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<path d="M362.9 366 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="366.9" cy="366" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="260.7" cy="366" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<text x="382.4" y="396.5" font-size="12" font-style="italic" fill="#898781">refused the spec</text>
+<text x="382.4" y="422.5" font-size="12" font-style="italic" fill="#898781">refused the spec</text>
 <text x="560" y="108" font-size="13" font-weight="600" fill="#f0efec">First counterexample (design_fork)</text>
 <line x1="560" x2="876" y1="132" y2="132" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="560" x2="876" y1="158" y2="158" stroke="#2c2c2a" stroke-width="1"/>
@@ -94,56 +99,60 @@
 <line x1="560" x2="876" y1="340" y2="340" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="560" x2="876" y1="366" y2="366" stroke="#2c2c2a" stroke-width="1"/>
 <line x1="560" x2="876" y1="392" y2="392" stroke="#2c2c2a" stroke-width="1"/>
-<line x1="580.0" x2="580.0" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="580.0" y="423" font-size="12" text-anchor="middle" fill="#898781">0.03×</text>
-<line x1="639.5" x2="639.5" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="639.5" y="423" font-size="12" text-anchor="middle" fill="#898781">0.1×</text>
-<line x1="693.8" x2="693.8" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="693.8" y="423" font-size="12" text-anchor="middle" fill="#898781">0.3×</text>
-<line x1="753.2" x2="753.2" y1="119" y2="405" stroke="#383835" stroke-width="1.5"/>
-<text x="753.2" y="423" font-size="12" text-anchor="middle" fill="#898781">1×</text>
-<line x1="807.5" x2="807.5" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="807.5" y="423" font-size="12" text-anchor="middle" fill="#898781">3×</text>
-<line x1="867.0" x2="867.0" y1="119" y2="405" stroke="#2c2c2a" stroke-width="1"/>
-<text x="867.0" y="423" font-size="12" text-anchor="middle" fill="#898781">10×</text>
-<text x="753.2" y="125" font-size="11.5" text-anchor="middle" fill="#c3c2b7">TLC</text>
-<text x="745.2" y="445" font-size="12" text-anchor="end" fill="#898781">← slower than TLC</text>
-<text x="761.2" y="445" font-size="12" fill="#898781">faster →</text>
-<line x1="834.5" x2="799.7" y1="132" y2="132" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="834.5" cy="132" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="799.7" cy="132" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<text x="844.5" y="136.5" font-size="12" text-anchor="start" fill="#c3c2b7">5.2×</text>
-<text x="789.7" y="136.5" font-size="12" text-anchor="end" fill="#c3c2b7">2.6×</text>
-<line x1="806.2" x2="675.3" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="806.2" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="675.3" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="803.6" x2="740.7" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="803.6" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="740.7" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="802.1" x2="741.8" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="802.1" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="741.8" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="788.7" x2="732.6" y1="236" y2="236" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="788.7" cy="236" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="732.6" cy="236" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="773.0" x2="728.3" y1="262" y2="262" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="773.0" cy="262" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="728.3" cy="262" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="761.3" x2="642.9" y1="288" y2="288" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="761.3" cy="288" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="642.9" cy="288" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="759.1" x2="643.1" y1="314" y2="314" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="759.1" cy="314" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="643.1" cy="314" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="682.0" x2="590.1" y1="340" y2="340" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<path d="M678.0 340 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="682.0" cy="340" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="590.1" cy="340" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="710.7" x2="597.9" y1="366" y2="366" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="710.7" cy="366" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="597.9" cy="366" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="682.0" x2="582.1" y1="392" y2="392" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<path d="M678.0 392 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="682.0" cy="392" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="582.1" cy="392" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="560" x2="876" y1="418" y2="418" stroke="#2c2c2a" stroke-width="1"/>
+<line x1="578.1" x2="578.1" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="578.1" y="449" font-size="12" text-anchor="middle" fill="#898781">0.03×</text>
+<line x1="631.7" x2="631.7" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="631.7" y="449" font-size="12" text-anchor="middle" fill="#898781">0.1×</text>
+<line x1="680.7" x2="680.7" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="680.7" y="449" font-size="12" text-anchor="middle" fill="#898781">0.3×</text>
+<line x1="734.4" x2="734.4" y1="119" y2="431" stroke="#383835" stroke-width="1.5"/>
+<text x="734.4" y="449" font-size="12" text-anchor="middle" fill="#898781">1×</text>
+<line x1="783.3" x2="783.3" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="783.3" y="449" font-size="12" text-anchor="middle" fill="#898781">3×</text>
+<line x1="837.0" x2="837.0" y1="119" y2="431" stroke="#2c2c2a" stroke-width="1"/>
+<text x="837.0" y="449" font-size="12" text-anchor="middle" fill="#898781">10×</text>
+<text x="734.4" y="125" font-size="11.5" text-anchor="middle" fill="#c3c2b7">TLC</text>
+<text x="726.4" y="471" font-size="12" text-anchor="end" fill="#898781">← slower than TLC</text>
+<text x="742.4" y="471" font-size="12" fill="#898781">faster →</text>
+<line x1="855.6" x2="809.1" y1="132" y2="132" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="855.6" cy="132" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="809.1" cy="132" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<text x="865.6" y="136.5" font-size="12" text-anchor="start" fill="#c3c2b7">15.2×</text>
+<text x="799.1" y="136.5" font-size="12" text-anchor="end" fill="#c3c2b7">5.4×</text>
+<line x1="807.7" x2="776.2" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="807.7" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="776.2" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="782.1" x2="664.1" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="782.1" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="664.1" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="779.8" x2="723.1" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="779.8" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="723.1" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="778.4" x2="724.0" y1="236" y2="236" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="778.4" cy="236" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="724.0" cy="236" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="766.4" x2="715.7" y1="262" y2="262" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="766.4" cy="262" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="715.7" cy="262" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="752.2" x2="711.9" y1="288" y2="288" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="752.2" cy="288" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="711.9" cy="288" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="741.6" x2="634.8" y1="314" y2="314" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="741.6" cy="314" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="634.8" cy="314" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="739.6" x2="635.0" y1="340" y2="340" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="739.6" cy="340" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="635.0" cy="340" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="670.1" x2="587.1" y1="366" y2="366" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<path d="M666.1 366 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="670.1" cy="366" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="587.1" cy="366" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="695.9" x2="594.2" y1="392" y2="392" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="695.9" cy="392" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="594.2" cy="392" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="670.1" x2="579.9" y1="418" y2="418" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<path d="M666.1 418 h-12 m5 -4.5 l-5 4.5 l5 4.5" fill="none" stroke="#256abf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="670.1" cy="418" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="579.9" cy="418" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
 </svg>

@@ -40,3 +40,9 @@ correction is a new entry that links to the one it supersedes.
   Veil's checkers are generic x86-64; one pooling rule (TLC tuned on 64
   workers: 113 s). Supersedes exp-001, exp-006 and exp-007 on those points.
   [results/2026-12-23-exp-008-review-corrections.md](results/2026-12-23-exp-008-review-corrections.md)
+- 2026-12-23, exp-009: Méharée, the author's own checker compiled from
+  Quint, admitted on all 14 configurations (laptop) and timed on the
+  default matrix, 178 runs (rig): the fastest on every cell, 13 to 17 times
+  TLC on `design_core` and 5.4 to 5.6 on the counterexamples with 32
+  workers; its generator reads only the constructs Oubliette uses.
+  [results/2026-12-23-exp-009-meharee.md](results/2026-12-23-exp-009-meharee.md)

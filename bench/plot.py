@@ -7,7 +7,7 @@ the first counterexample (design_fork).
   bench/plot.py [--oracle oracle/oubliette.json] [-o DIR] RECORDS.jsonl...
 
 The README's figure is drawn from every timed run on the rig, the records
-of exp-003, exp-004 and exp-007, pooled per cell.
+of exp-003, exp-004, exp-007 and exp-009, pooled per cell.
 
 Writes DIR/speedup-light.svg and DIR/speedup-dark.svg (default DIR:
 figures), one per colour scheme, for a <picture> element. The speed-up is
@@ -30,6 +30,7 @@ PANELS = [  # (config, few workers, many workers, title)
     ("design_fork", 1, 32, "First counterexample (design_fork)"),
 ]
 NAMES = {  # checker:mode -> row label; TLC's own modes are not rows
+    "meharee:generated": "Méharée",
     "tla-mc:compile": "tla-mc -compile",
     "veil:checker": "Veil (Quint)",
     "manyan:jit": "Manyan -jit",
@@ -53,7 +54,7 @@ THEMES = {
                  muted="#898781", grid="#2c2c2a", base="#383835",
                  few="#256abf", many="#9ec5f4"),
 }
-LO, HI = 0.02, 12.0                      # x domain, log scale
+LO, HI = 0.02, 24.0                      # x domain, log scale
 TICKS = [0.03, 0.1, 0.3, 1, 3, 10]
 W, ROW, TOP = 920, 26, 132               # width, row height, first row's y
 LABEL_X, PX, PW, GAP = 24, 200, 316, 44  # labels, first panel's x and width, gap
