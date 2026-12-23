@@ -8,6 +8,23 @@ Newest first.
   "License" section says so. It is the license of the Apalache modules the
   corpus already carries.
 
+## 2026-12-22: TLC as Quint runs it, on every cell
+
+- exp-007: the TLC cells exp-003's matrix left out, 170 runs: TLC as Quint
+  runs it on `design_core` with 1, 8 and 32 workers, on `design_fork` with
+  1 and on the violating configurations with 32; tuned TLC on those with
+  64. Then a check of the two doubtful cells, both ways back to back beside
+  a process sampler, 46 runs. All match the oracle.
+- As Quint runs it (Apalache's TLC, Java's default collector), TLC takes 2
+  to 18% longer than tuned on `design_core`, with a third to a half of the
+  memory. On the `design_*` counterexamples it takes 9 to 16% longer with
+  32 workers and 10 to 24% less with 64. The README's "within 4% of the
+  tuned TLC" rested on one cell; corrected, and its tables filled in.
+- Counterexample length: on 64 workers both ways of running TLC return one
+  longer than the shortest on the `design_*` configurations (6 and 5 of 36
+  runs), not only Quint's, as exp-005 read it. On the mutants TLC on 32
+  and 64 workers does so in 168 of 240 runs. The README says so.
+
 ## 2026-12-22: what `design_fork`'s count counts
 
 - exp-006: TLC on one worker, with a depth constraint and no invariant,

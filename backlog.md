@@ -38,3 +38,10 @@ exp-004: on `design_core` with 64 workers, a third of TLC's runs do about
 `-Xlog:gc` (logging only) to see whether the slow runs spend the difference
 in garbage collection (the parallel collector's threads against 64 workers
 on 64 hardware threads) or in the workers themselves.
+
+exp-007 adds a second question for the same log. On the `design_*`
+counterexamples with 64 workers, tuned TLC spends about 20% more CPU time
+per state than TLC as Quint runs it. On `design_core` with 32 workers, it is
+the other way round. The two differ by collector (parallel against G1) and
+by TLC build (1.8.0 against Apalache 0.62.4's). The same GC log, in both
+modes, would show whether the collector makes the difference.

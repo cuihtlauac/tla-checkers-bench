@@ -71,9 +71,12 @@ exported files.
    oracle's.
 3. Timing, on the rig (AMD EPYC 7502P, 32 cores, 64 threads, 503 GB):
    `design_core` on 1, 8, 32 and 64 workers, `design_fork` on 1 and 32, the
-   other violating configurations on 32, TLC as Quint runs it on 64. N
-   workers are pinned to N whole cores; a warm-up, then 5 timed runs (3 past
-   2 min, 1 past 20 min), 1 h per run, each started on an idle machine.
+   other violating configurations on 32, TLC as Quint runs it on 64; then
+   TLC as Quint runs it on the cells of TLC tuned, and TLC tuned on the
+   violating configurations on 64. N workers are pinned to N whole cores; a
+   warm-up, then 5 timed runs (3 past 2 min, 1 past 20 min), 1 h per run (2
+   h for TLC as Quint runs it on one worker), each started on an idle
+   machine.
 
 A run that does not match the oracle is a mismatch, never a timing. Times
 are wall times of the whole process, start-up included; a checker's build
@@ -84,8 +87,9 @@ and is cached.
 
 The records and their analysis are in the lab notebook (`lab/notebook.md`):
 the oracle (exp-001), admission (exp-002), timing (exp-003, 1,184 runs),
-TLC's slow runs on 64 workers (exp-004) and the counterexample searches
-(exp-005).
+TLC's slow runs on 64 workers (exp-004), the counterexample searches
+(exp-005), what the oracle's count on `design_fork` counts (exp-006) and
+TLC as Quint runs it on every cell of TLC tuned (exp-007, 216 runs).
 
 **In short.** TLC is easy to beat by a little and hard to beat by a lot. On
 the search of the whole state space, four of the eight other checkers are
@@ -94,7 +98,7 @@ near the orders of magnitude some announced. On a deep counterexample with many
 workers only tla-mc `-compile` is faster, and not because TLC is fast: its
 parallel search stops after a third of the states the others explore, at
 the price of a counterexample that can be longer than the shortest
-(exp-005).
+(exp-005, exp-007).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/speedup-dark.svg">
@@ -124,7 +128,7 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GB heap):
 | tla-mc | 1,594 (1.9×) | 228 (1.7×) | 94 (1.2×) | 76 (1.5×) | 0.4–1.4 GiB |
 | everystate | 2,205 (1.4×) | 290 (1.3×) | 81 (1.4×) | 76 (1.5×) | 1.5–2.7 GiB |
 | TLC tuned | 3,045 | 391 | 116 | 111 | 7.9–8.2 GiB |
-| TLC as Quint runs it | | | | 115 (0.97×) | 3.8 GiB |
+| TLC as Quint runs it | 3,096 (0.98×) | 418 (0.93×) | 137 (0.84×) | 115 (0.97×) | 2.6–3.8 GiB |
 | tlx `-tlc` | > 1 h | 828 (0.47×) | 252 (0.46×) | 210 (0.53×) | 2.2–12.1 GiB |
 | tlx | > 1 h | 889 (0.44×) | 276 (0.42×) | 228 (0.49×) | 11.2–12.2 GiB |
 | warpspec | > 1 h | > 1 h | 1,629 (0.07×) | 1,448 (0.08×) | 2.7–2.9 GiB |
@@ -133,14 +137,16 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GB heap):
 **Finding F1's counterexample**, 32 workers (`design_fork`: TLC on one
 worker stops after 5,183,425 states, the 5,162,914 up to depth 15 and the
 first 20,511 it finds at depth 16; `design_secretmem` and `design_fallback`,
-with twice the states, rank the checkers in much the same order: exp-003,
-exp-005). Median seconds and speed-up over TLC, the distinct states
+with twice the states, rank the checkers in much the same order, but for
+TLC as Quint runs it, under a second behind Manyan there: exp-003, exp-005,
+exp-007). Median seconds and speed-up over TLC, the distinct states
 explored before stopping, and the rate:
 
 | Checker | `design_fork` | States explored | States/s | Peak RSS |
 | --- | ---: | ---: | ---: | ---: |
 | tla-mc `-compile` | **5.9** (2.6×) | 5.30 M | 0.90 M | 3.4 GiB |
 | TLC tuned | 15.2 | **1.86 M** | 0.12 M | 3.6 GiB |
+| TLC as Quint runs it | 16.5 (0.92×) | 1.96 M | 0.12 M | 3.0 GiB |
 | Manyan | 19.1 (0.79×) | 5.18 M | 0.27 M | 5.2 GiB |
 | tla-mc | 23.0 (0.66×) | 5.34 M | 0.23 M | 3.3 GiB |
 | everystate | 25.1 (0.60×) | 5.18 M | 0.21 M | 4.3 GiB |
@@ -155,14 +161,18 @@ warpspec stop where TLC on one worker stops, at the same state, on any
 number of workers: their searches keep TLC's one-worker order (exp-006).
 On one worker every checker explores the same 5,183,425 states but Veil
 (8.76 M, more than all 8.71 M states up to depth 16), and five checkers
-beat TLC, by up to 5.2× (tla-mc `-compile`). On 64 workers, TLC as Quint runs it twice
-returned a counterexample of 17 or 18 states where 16 is the shortest;
-every other run returned a shortest one.
+beat TLC, by up to 5.2× (tla-mc `-compile`). On 64 workers, TLC returned
+a counterexample of 17 or 18 states, where 16 is the shortest, in 6 of 36
+runs as Quint runs it and 5 of 36 tuned; on 32 workers, always 16
+(exp-007). Every other checker always returned a shortest one.
 
 **Mutants.** Every checker finds each mutant's counterexample in 0.0 to 2.7
 s, start-up included, except tlx's default mode (8 to 39 s, spent on its
 reduction analysis). From a cold cache, tla-mc `-compile` adds about 19 s of
 compilation per spec, and Veil about a minute (measured on a loaded laptop).
+TLC on 32 or 64 workers returned a counterexample 1 to 3 states longer than
+the shortest in 168 of its 240 mutant runs, however it was run; every other
+checker returned a shortest one (exp-007).
 
 **What this means for a Quint user.** tla-mc with `-compile` is the fastest
 checker on many cores, by 1.8 to 6 times TLC in time and 6.5 to 7.3 times
@@ -173,8 +183,10 @@ steadily 1.2 to 1.9 times TLC on the search of the whole space, and faster
 per state on the counterexamples too, where TLC's search order still puts it
 ahead of them on many workers. tlx, Diodor and warpspec are slower than TLC
 on many workers (tlx is 1.1 to 1.2 times TLC on `design_fork` with one),
-and TLA-ts cannot read the corpus. How TLC is run hardly matters: as
-Quint runs it, it is within 4% of the tuned TLC.
+and TLA-ts cannot read the corpus. How TLC is run matters little: as Quint
+runs it, TLC takes 2 to 18% longer than the tuned TLC on `design_core` and
+9 to 16% longer on the counterexamples on 32 workers, but 10 to 24% less on
+64, with less than half the memory on the whole state space (exp-007).
 
 TLC on 64 workers is bimodal: a third of its runs take a quarter to a
 third longer, from TLC's own work, not another process (exp-004); the table

@@ -25,3 +25,9 @@ correction is a new entry that links to the one it supersedes.
   states up to depth 15, 8,706,328 up to 16; the oracle's 5,183,425 is where
   TLC stops, 20,511 states into depth 16, which supersedes exp-005's reading.
   [results/2026-12-22-exp-006-design-fork-levels.md](results/2026-12-22-exp-006-design-fork-levels.md)
+- 2026-12-22, exp-007: TLC as Quint runs it on every cell of TLC tuned, and
+  TLC tuned on the counterexamples with 64 workers (rig): 2 to 18% slower on
+  `design_core`, with a third to a half of the memory; slower on the
+  counterexamples with 32 workers, faster with 64. On several workers TLC,
+  however run, often returns a counterexample longer than the shortest.
+  [results/2026-12-22-exp-007-tlc-as-quint-runs-it.md](results/2026-12-22-exp-007-tlc-as-quint-runs-it.md)
