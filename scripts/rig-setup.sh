@@ -10,10 +10,10 @@
 # Node, Temurin); the checkers are the Containerfile's pins. TLA-ts is left
 # out: it rejects the corpus (findings/tla-ts-recursive-operator-parameter).
 # Veil's checkers are not built here: they are copied from the laptop's
-# _runs/cache/veil (they need only glibc). Méharée (checkers/meharee.sh)
-# needs, outside _tools, opam's switch meharee (OCaml 5.5.2, dune 3.25.0)
-# and a checkout of Méharée: set MEHAREE_ROOT to it before running this
-# script, and rig-env.sh keeps it.
+# _runs/cache/veil (they need only glibc). Méharée (checkers/meharee.sh) is
+# not set up here either: it needs, outside _tools, an opam switch with
+# OCaml 5.5.2, dune 3.25.0 and yojson, and a checkout of Méharée, both
+# named to each run (MEHAREE_SWITCH, MEHAREE_ROOT).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 T=$ROOT/_tools
@@ -76,7 +76,6 @@ export PATH=$T/bin:$T/cargo/bin:$T/$JDK/bin:\$PATH
 export TLAMC_CACHE=$ROOT/_runs/cache/tla-mc
 export APALACHE_JAR=$APALACHE_JAR
 export BENCH_HOST=rig
-export MEHAREE_SWITCH=meharee MEHAREE_ROOT=${MEHAREE_ROOT:-}
 EOF
 . "$ROOT/scripts/rig-env.sh"
 echo "rig ready: $(java -version 2>&1 | head -1); $(tlx check 2>&1 | head -0)$(tla-mc -version); $(warpspec --version); $(everystate -version | head -1); $(diodor --version | head -1); $(manyan -version | head -1)"

@@ -11,16 +11,24 @@ Newest first.
   uncommitted change), builds it once per commit and configuration under
   `_runs/cache/meharee/`, and records the front end's and the
   configuration's build in the run that built it. It runs on the host;
-  `bench/admit.sh` admits it there, under the container's memory cap, and
-  `scripts/rig-setup.sh` passes `MEHAREE_SWITCH` and `MEHAREE_ROOT`.
+  `bench/admit.sh` admits it there, under the container's memory cap. On
+  the rig its opam switch and checkout are named to each run, as
+  `scripts/rig-setup.sh` and the README say.
 - Admitted on all 14 configurations (laptop) and timed on the default
   matrix (rig), 178 runs, all matching the oracle: the fastest on every
-  cell, 13 to 17 times TLC on `design_core`, 5.4 to 5.6 times on the
-  counterexamples with 32 workers. Its generator reads only the
+  `design_*` cell, 13 to 17 times TLC on `design_core`, 5.4 to 5.6 times
+  on the counterexamples with 32 workers; on the mutants with 32 workers,
+  3rd to 8th, its 0.1 s start-up most of its time. Its generator reads only the
   constructs Oubliette uses, which the README says wherever the numbers
   appear.
 - The README's tables and figure have a Méharée row; `bench/plot.py`'s
-  scale goes to 24× for it.
+  scale goes to 24× for it. The README says which checkers read the Quint
+  sources rather than the TLA+ (Veil, Méharée), and that Méharée is not
+  published, so its rows cannot be reproduced from outside yet.
+- A review (Fable) of this change: the claims above narrowed to what the
+  records show; exp-009 says why Méharée generates fewer states than TLC
+  (TLC counts a successor once per true disjunct of an action's `\/`),
+  and no longer cites laptop runs it has no records of.
 
 ## 2026-12-23: a review of the method and the results (exp-008)
 

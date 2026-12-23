@@ -1,9 +1,10 @@
 # tla-checkers-bench
 
 Does a TLA+ model checker other than TLC check Quint models correctly, and
-faster? This benchmark runs ten of them on TLA+ generated from a Quint
-model, Oubliette's (a design for keeping secrets out of reach between calls,
-whose Quint sources are in `corpus/quint/`). TLC is both the oracle and the
+faster? This benchmark runs ten checkers on a Quint model, Oubliette's (a
+design for keeping secrets out of reach between calls, whose Quint sources
+are in `corpus/quint/`): eight on the TLA+ Quint generates from it, two
+(Veil, Méharée) on the Quint sources themselves. TLC is both the oracle and the
 baseline. The results are the evidence behind a future TLA+ model-checking
 skill.
 
@@ -31,7 +32,7 @@ and only then which is faster.
 | TLA-ts | npm `tla` 0.0.23 | TLC reimplemented in TypeScript |
 | everystate | 0.4.13 | Rust interpreter |
 | Quint's Veil backend | Quint 0.35.0, Veil `57447722e7f2` | compiled checker on Quint directly |
-| Méharée (the author's own, unreleased) | git commit and source hash | OCaml checker compiled from Quint directly, TLC's search |
+| Méharée (the author's own, unreleased) | commit `db8d869f0583`, sources `fd930e75955d6ab8`; front end on Quint 0.35.0 | OCaml checker compiled from Quint directly, TLC's search |
 
 Left out, each for a reason: tlx for Elixir (a front end that runs TLC);
 tlaplusplus (silent soundness bugs found as late as v1.2.34, October 2026);
@@ -83,7 +84,9 @@ exported files.
    `design_core` on 1, 8, 32 and 64 workers, `design_fork` on 1 and 32, the
    other violating configurations on 32, TLC as Quint runs it on 64; then
    TLC as Quint runs it on the cells of TLC tuned, and TLC tuned on the
-   violating configurations on 64. N workers are pinned to N whole cores; a
+   violating configurations on 64. Méharée as `bench/timing.sh` does by
+   default: `design_core` on 1, 8, 32 and 64 workers, every other
+   configuration on 1 and 32. N workers are pinned to N whole cores; a
    warm-up, then 5 timed runs (3 past 2 min, 1 past 20 min), 1 h per run (2
    h for TLC as Quint runs it on one worker), each started on an idle
    machine.
@@ -111,7 +114,8 @@ the search of the whole state space, four of the eight checkers besides
 TLC and Méharée are faster than TLC on every number of workers, by 1.2 to
 8.8 times: nowhere
 near the orders of magnitude some announced. On a deep counterexample with many
-workers only tla-mc `-compile` is faster, and not because TLC is fast: its
+workers only tla-mc `-compile`, of the checkers a Quint user can run today,
+is faster, and not because TLC is fast: its
 parallel search stops after a third of the states the others explore, at
 the price of a counterexample that can be longer than the shortest
 (exp-005, exp-007). Méharée, the author's own checker compiled from Quint,
@@ -142,7 +146,7 @@ counterexample a checker other than TLC returned, in every run, has
 exactly the shortest length. Manyan's, everystate's and warpspec's are
 TLC's very trace, action for action; Diodor's has TLC's actions, but it
 prints them without their parameters (exp-008). Méharée's, on one
-worker, is TLC's very trace, found after exactly TLC's states; on 32
+worker, is TLC's very trace, found after exactly TLC's distinct states; on 32
 workers, a shortest one, not always TLC's (exp-009). TLA-ts
 refuses the whole corpus (it rejects `Apalache.tla`, a RECURSIVE operator
 with an operator parameter); Diodor refuses the three configurations that
@@ -289,17 +293,22 @@ it) and Oubliette checked out beside this repository:
     podman build -t tla-checkers-bench-checkers -f checkers/Containerfile checkers
     bench/admit.sh                           # _runs/admission.jsonl
 
-Méharée runs on the host: it needs opam with OCaml 5.5.2 and dune 3.25.0,
-Node, and `MEHAREE_ROOT` set to a checkout of it with no uncommitted change
-(`MEHAREE_SWITCH` names the opam switch, if not the current one).
+Méharée runs on the host: it needs opam with OCaml 5.5.2, dune 3.25.0 and
+yojson, Node, and `MEHAREE_ROOT` set to a checkout of it with no
+uncommitted change (`MEHAREE_SWITCH` names the opam switch, if not the
+current one). Méharée is not published: its rows cannot be reproduced from
+outside until it is, and exp-009's records are the evidence.
 
 On the rig (Ubuntu 24.04, x86-64), with Veil's compiled checkers copied into
-`_runs/cache/veil/` from the laptop's admission, and for Méharée opam's
-switch `meharee` and `MEHAREE_ROOT` set before `rig-setup.sh`:
+`_runs/cache/veil/` from the laptop's admission:
 
     scripts/rig-setup.sh && . scripts/rig-env.sh
     scripts/oracle.sh -j 14                  # oracle/: TLC on one worker, 8 GiB of heap each
     bench/timing.sh -t 3600 tlc:tuned tla-mc:compile -- design_core:1,8,32,64
+
+and for Méharée, with its opam switch and checkout on the rig:
+
+    MEHAREE_SWITCH=meharee MEHAREE_ROOT=<checkout> bench/timing.sh meharee:generated
 
 Then, anywhere:
 

@@ -42,7 +42,8 @@ correction is a new entry that links to the one it supersedes.
   [results/2026-12-23-exp-008-review-corrections.md](results/2026-12-23-exp-008-review-corrections.md)
 - 2026-12-23, exp-009: Méharée, the author's own checker compiled from
   Quint, admitted on all 14 configurations (laptop) and timed on the
-  default matrix, 178 runs (rig): the fastest on every cell, 13 to 17 times
-  TLC on `design_core` and 5.4 to 5.6 on the counterexamples with 32
-  workers; its generator reads only the constructs Oubliette uses.
+  default matrix, 178 runs (rig): the fastest on every `design_*` cell, 13
+  to 17 times TLC on `design_core` and 5.4 to 5.6 on the counterexamples
+  with 32 workers, 3rd to 8th on the mutants with 32; its generator reads
+  only the constructs Oubliette uses.
   [results/2026-12-23-exp-009-meharee.md](results/2026-12-23-exp-009-meharee.md)
