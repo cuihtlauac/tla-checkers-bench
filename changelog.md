@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-24: a threshold for the laptop (exp-012)
+
+- exp-012 repeats exp-010's calibration on the laptop, with Veil builds
+  beside busy loops: the measure is exact there too, but the laptop loses
+  8% to 0.66 cores beside a build and 30% to 3.7, while its desktop
+  session alone uses 0.085 to 0.273 cores.
+- `bench/summary.py`: the mark's threshold is per host, 0.1 cores on the
+  rig and 0.3 on the laptop (the smaller for any other host).
+  `bench/veil_build_time.sh` marks a build over it.
+- The harness hash changes again: rsync the rig's copy before its next
+  campaign.
+
 ## 2026-12-24: Veil's compile times, on an idle laptop (exp-011)
 
 - `bench/veil_build_time.sh` builds each configuration's Veil checker from

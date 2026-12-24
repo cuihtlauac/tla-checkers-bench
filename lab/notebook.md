@@ -58,3 +58,8 @@ correction is a new entry that links to the one it supersedes.
   under load in exp-002; exp-002's 5.2 s for `m_wipe_on_destroy` was Quint
   reusing a kept checker, which `checkers/veil.sh` now detects.
   [results/2026-12-24-exp-011-veil-build.md](results/2026-12-24-exp-011-veil-build.md)
+- 2026-12-24, exp-012: interference on the laptop (Veil builds with busy
+  loops): the measure is exact there too, but 0.66 cores beside a build
+  cost 8%, 3.7 cores 30%; the idle floor is 0.085 to 0.273 cores, so the
+  laptop's threshold is 0.3 (the rig keeps 0.1).
+  [results/2026-12-24-exp-012-laptop-interference.md](results/2026-12-24-exp-012-laptop-interference.md)

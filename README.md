@@ -94,7 +94,9 @@ exported files.
    (its CPU time and the CPU pressure stall time) and which harness ran it
    (the hash of `bench/`, `checkers/`, `scripts/` and the oracle,
    `bench/harness_hash.py`); `bench/summary.py` marks the cells where a
-   run shared the machine.
+   run shared the machine: over 0.1 cores beside it on the rig (exp-010),
+   0.3 on the laptop, whose desktop session alone uses up to 0.27
+   (exp-012).
 
 A run that does not match the oracle is a mismatch, never a timing. Times
 are wall times of the whole process, start-up included; a checker's build
@@ -113,7 +115,8 @@ as Quint runs it on every cell of TLC tuned (exp-007, 216 runs), and a
 review's corrections: the oracle rerun on today's corpus, warpspec's other
 backends, what a violation is compared on (exp-008), Méharée's timing
 (exp-009), what interference during a run looks like on the rig
-(exp-010), and Veil's build times on an idle laptop (exp-011).
+(exp-010) and on the laptop (exp-012), and Veil's build times on an idle
+laptop (exp-011).
 
 **In short.** TLC is easy to beat by a little and hard to beat by a lot. On
 the search of the whole state space, four of the eight checkers besides

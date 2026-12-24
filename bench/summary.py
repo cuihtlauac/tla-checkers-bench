@@ -12,9 +12,9 @@ marked "w". A cell without a matching run shows its status instead:
 ">3600" for a timeout (the run's limit), "killed", "refused" for an error.
 
 A cell ends with "!" when, during one of its timed runs, the rest of the
-machine used more than OTHERS_CORES_MAX cores on average (others_cores,
-from bench/record.py); those runs are listed under the tables. Records made
-before bench/record.py measured it are never marked.
+machine used more than its host's OTHERS_CORES_MAX cores on average
+(others_cores, from bench/record.py); those runs are listed under the
+tables. Records made before bench/record.py measured it are never marked.
 """
 import argparse
 import json
@@ -26,19 +26,33 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from record import status  # noqa: E402
 from rescore import compare_of, depth_of  # noqa: E402
 
-# Chosen from exp-010, on the rig: on an idle machine, the rest of it used
-# at most 0.045 cores during a run (22 runs, 2 s to 14 min); a busy loop on
-# one thread for a quarter of a run showed as 0.27 to 0.31 cores and did not
-# change its time; on 4 threads (2.0 cores), 4 to 5% slower; on 16 threads
-# (7.0 to 7.3 cores), 16 to 19% slower.
-OTHERS_CORES_MAX = 0.1
+# Per host, from data:
+# - rig, exp-010: on an idle machine, the rest of it used at most 0.045
+#   cores during a run (22 runs, 2 s to 14 min); a busy loop on one thread
+#   for a quarter of a run showed as 0.27 to 0.31 cores and did not change
+#   its time; on 4 threads (2.0 cores), 4 to 5% slower; on 16 threads (7.0
+#   to 7.3 cores), 16 to 19% slower.
+# - laptop, exp-012: idle, with its desktop session, the rest of it used
+#   0.085 to 0.273 cores beside a Veil build (18 builds, exp-011 and
+#   exp-012), with no change in the build's time; 0.66 cores (one busy
+#   thread for 30 s of a 55 s build) made it 8% slower, 1.1 to 1.2 cores 12
+#   to 14%, 2.1 cores 18%, 3.7 cores 30%. No load tried above the floor was
+#   harmless there, so its threshold is just above the floor.
+# A host with no threshold of its own gets the smallest.
+OTHERS_CORES_MAX = {"rig": 0.1, "laptop": 0.3}
+
+
+def others_max(record):
+    """The threshold for the record's host."""
+    return OTHERS_CORES_MAX.get(record.get("host"), min(OTHERS_CORES_MAX.values()))
 
 
 def cells(paths, oracle, config=None):
     """{(config, workers): {"checker:mode": cell}}, where a cell is a tuple
     (median wall s, n, min, max, median RSS GiB, only the warm-up, the runs
-    over OTHERS_CORES_MAX) for the matching runs, else the last run's status: ">TIMEOUT" for a timeout,
-    "killed", "refused" for an error."""
+    over their host's OTHERS_CORES_MAX) for the matching runs, else the last
+    run's status: ">TIMEOUT" for a timeout, "killed", "refused" for an
+    error."""
     runs_of = {}
     for path in paths:
         with open(path) as f:
@@ -61,7 +75,7 @@ def cells(paths, oracle, config=None):
                 walls = [r["wall_s"] for r in timed]
                 rss = statistics.median(r["max_rss_kib"] for r in timed) / 2**20
                 only_warm = all(r.get("tags", {}).get("warmup") == "yes" for r in timed)
-                busy = [r for r in timed if (r.get("others_cores") or 0) > OTHERS_CORES_MAX]
+                busy = [r for r in timed if (r.get("others_cores") or 0) > others_max(r)]
                 out[cm] = (statistics.median(walls), len(walls), min(walls), max(walls), rss,
                            only_warm, busy)
             else:
@@ -101,9 +115,10 @@ def main():
             else:
                 print(f"  {cm:20} {v:>9}")
     if busy:
-        print(f"\n! the rest of the machine used over {OTHERS_CORES_MAX} cores during:")
+        print("\n! the rest of the machine used over its host's threshold"
+              f" ({', '.join(f'{h} {v}' for h, v in OTHERS_CORES_MAX.items())} cores) during:")
         for cm, r in busy:
-            print(f"  {r['config']} w={r['workers']} {cm} started {r['started']}:"
+            print(f"  {r['config']} w={r['workers']} {cm} on the {r.get('host')} started {r['started']}:"
                   f" {r['others_cores']} cores beside a {r['wall_s']} s run")
 
 

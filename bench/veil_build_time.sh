@@ -27,7 +27,9 @@
 #                     the checker included)
 #   others_cpu_s, others_cores
 #                     the machine's CPU time besides the scope's over
-#                     scope_wall_s (bench/record.py's others)
+#                     scope_wall_s (bench/record.py's others); over
+#                     bench/summary.py's threshold, the line printed ends
+#                     with "! (over the threshold)"
 #   idle_wait_s, busy_cores_before
 #                     bench/idle.sh's wait before the build
 #   power             on AC or not, and the power profile (power-profiles-daemon)
@@ -97,6 +99,7 @@ import hashlib, json, os, subprocess, sys
 sys.path.insert(0, os.path.join(root, "bench"))
 from record import hardware, others  # noqa: E402
 from harness_hash import harness  # noqa: E402
+from summary import others_max  # noqa: E402
 
 def sha(path):
     try:
@@ -150,7 +153,8 @@ with open(os.path.join(root, out, "builds.jsonl"), "a") as f:
     f.write(json.dumps(rec) + "\n")
 print(f"{config}: build_s={rec['build_s']} (cached {rec['cached_build_s']})"
       f" cpu={rec['scope_user_s']}+{rec['scope_sys_s']}s peak={rec['scope_peak_mib']}MiB"
-      f" others={o['others_cores']} cores same_as_cached={rec['same_as_cached']}")
+      f" others={o['others_cores']} cores same_as_cached={rec['same_as_cached']}"
+      + (" ! (over the threshold)" if (o["others_cores"] or 0) > others_max(rec) else ""))
 EOF
 done
 echo "records: $out/builds.jsonl"
