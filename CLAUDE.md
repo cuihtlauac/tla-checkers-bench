@@ -34,5 +34,10 @@ runs.
 - **Results go through the lab-notebook skill:** append-only
   `lab/results/`, indexed by `lab/notebook.md`; the user decides what is
   kept. Timing repetitions are data; a deterministic re-run is not.
+- **Timed campaigns on the rig run through `bench/campaign.sh`** (a systemd
+  user unit each, which outlives the session), never `bench/timing.sh` in a
+  shell; another job on the rig that must not run beside a timed run takes
+  the lock: `flock "$BENCH_LOCK" <command>` (default
+  `~/.local/state/bench/rig.lock`).
 - `/tmp` is a small tmpfs on the laptop: checkers' temporary files and
   queues go under `_runs/` (ignored by git).

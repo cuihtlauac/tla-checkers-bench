@@ -28,6 +28,9 @@ import os
 import platform
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from harness_hash import harness  # noqa: E402
+
 
 def hardware():
     model = None
@@ -52,6 +55,31 @@ def read_time(path):
                 "sys_s": float(sys_), "max_rss_kib": int(rss)}
     except (OSError, IndexError, ValueError):
         return {"wall_s": None, "user_s": None, "sys_s": None, "max_rss_kib": None}
+
+
+def others(stat_before, stat_after, psi_before, psi_after, user_s, sys_s, wall_s):
+    """What the rest of the machine did during the run. From the "cpu" line
+    of /proc/stat before and after: the machine's busy time (user, nice,
+    system, irq, softirq, steal; guest is already in user) less the run's
+    user and system time, in seconds and in cores over the run's wall time.
+    From /proc/pressure/cpu: the growth of "some total", the time some task
+    was waiting for a CPU, the run's own threads included."""
+    out = {"others_cpu_s": None, "others_cores": None, "cpu_some_s": None}
+    try:
+        a = [int(x) for x in stat_before.split()[1:9]]
+        b = [int(x) for x in stat_after.split()[1:9]]
+        busy = sum(b[i] - a[i] for i in (0, 1, 2, 5, 6, 7)) / os.sysconf("SC_CLK_TCK")
+        if user_s is not None and sys_s is not None:
+            out["others_cpu_s"] = round(busy - user_s - sys_s, 2)
+            if wall_s:
+                out["others_cores"] = round(out["others_cpu_s"] / wall_s, 3)
+    except (ValueError, IndexError):
+        pass
+    try:
+        out["cpu_some_s"] = round((int(psi_after) - int(psi_before)) / 1e6, 3)
+    except ValueError:
+        pass
+    return out
 
 
 def status(parsed, oracle, rc, compare, wall=None, timeout=None):
@@ -95,7 +123,8 @@ def main():
     p = argparse.ArgumentParser()
     for a in ("checker", "mode", "version", "flags", "config", "host", "cpus",
               "started", "time_file", "oracle", "corpus", "out", "load_before",
-              "load_after", "rundir", "build_s"):
+              "load_after", "rundir", "build_s", "root", "stat_before",
+              "stat_after", "psi_before", "psi_after"):
         p.add_argument("--" + a.replace("_", "-"), dest=a, default="")
     p.add_argument("--workers", type=int, required=True)
     p.add_argument("--timeout", type=int, required=True)
@@ -123,9 +152,12 @@ def main():
         "cpus": a.cpus or None, "host": a.host, "hardware": hardware(),
         "started": a.started, "timeout_s": a.timeout, "exit_code": a.rc,
         "load_before": float(a.load_before), "load_after": float(a.load_after),
-        **times, **parsed, "corpus": a.corpus,
+        **times,
+        **others(a.stat_before, a.stat_after, a.psi_before, a.psi_after,
+                 times["user_s"], times["sys_s"], times["wall_s"]), **parsed, "corpus": a.corpus,
         "build_s": float(a.build_s) if a.build_s else None,
         "compare": a.compare,
+        "harness": harness(a.root) if a.root else None,
         "tags": dict(t.split("=", 1) for t in a.tag),
     }
     with open(a.out, "a") as f:

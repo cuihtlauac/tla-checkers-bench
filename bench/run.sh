@@ -24,9 +24,12 @@
 # bench/record.py writes the record: the outcome and its comparison with
 # oracle/oubliette.json, wall, user and system time, peak RSS (GNU time: the
 # largest single process, not the sum over a multi-process checker), the load
-# average before and after, the hardware, the checker's version and flags,
-# and the hash of the corpus files the checker read (the sha256 of their
-# lines in corpus/SHA256SUMS). The exit status is 0 for a match.
+# average before and after, what the rest of the machine did meanwhile (its
+# CPU time besides the run's, from /proc/stat, and the CPU pressure stall
+# time, from /proc/pressure/cpu), the hardware, the checker's version and
+# flags, the hash of the corpus files the checker read (the sha256 of their
+# lines in corpus/SHA256SUMS) and of the harness (bench/harness_hash.py).
+# The exit status is 0 for a match.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -68,12 +71,15 @@ tool_command "$rundir/spec" "$config" "$workers" "$mode"
 pin=()
 [ -n "$cpus" ] && pin=(taskset -c "$cpus")
 
+psi_some() { sed -n 's/^some .*total=//p' /proc/pressure/cpu 2>/dev/null; }
 load_before=$(cut -d' ' -f1 /proc/loadavg)
 started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+psi_before=$(psi_some) stat_before=$(head -1 /proc/stat)
 ( cd "$rundir/spec" &&
   /usr/bin/time -f '%e %U %S %M' -o "$rundir/time.txt" \
     timeout --kill-after=30 "$timeout" "${pin[@]}" "${CMD[@]}" >"$rundir/out.log" 2>&1 )
 rc=$?
+stat_after=$(head -1 /proc/stat) psi_after=$(psi_some)
 load_after=$(cut -d' ' -f1 /proc/loadavg)
 
 corpus=$(grep -F " ${CORPUS_FILES:-./oubliette/$config/}" "$ROOT/corpus/SHA256SUMS" |
@@ -86,7 +92,9 @@ tool_parse "$rundir/out.log" |
     --time-file "$rundir/time.txt" --oracle "$ROOT/oracle/oubliette.json" \
     --corpus "$corpus" --out "$out" --load-before "$load_before" \
     --load-after "$load_after" --compare "$(tool_compare "$mode" "$workers")" \
-    --build-s "${BUILD_S:-}" "${tags[@]}" \
+    --build-s "${BUILD_S:-}" --root "$ROOT" \
+    --stat-before "$stat_before" --stat-after "$stat_after" \
+    --psi-before "$psi_before" --psi-after "$psi_after" "${tags[@]}" \
     --rundir "${rundir#"$ROOT"/}"
 status=$?
 if [ "$status" -eq 0 ] && ! $keep; then rm -rf "$rundir"; fi

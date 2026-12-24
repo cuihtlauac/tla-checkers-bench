@@ -47,3 +47,9 @@ correction is a new entry that links to the one it supersedes.
   with 32 workers, 3rd to 8th on the mutants with 32; its generator reads
   only the constructs Oubliette uses.
   [results/2026-12-23-exp-009-meharee.md](results/2026-12-23-exp-009-meharee.md)
+- 2026-12-24, exp-010: interference during a run, now in every record
+  (rig): on an idle machine the rest of it uses at most 0.045 cores; a
+  busy loop shows as N threads × D s almost exactly, 2 cores of it slow
+  TLC on 32 workers by 4 to 5%, 7 by 16 to 19%; the CPU pressure stall
+  time does not react. `bench/summary.py` marks runs over 0.1 cores.
+  [results/2026-12-24-exp-010-interference.md](results/2026-12-24-exp-010-interference.md)

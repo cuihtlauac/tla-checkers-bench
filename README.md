@@ -89,7 +89,12 @@ exported files.
    configuration on 1 and 32. N workers are pinned to N whole cores; a
    warm-up, then 5 timed runs (3 past 2 min, 1 past 20 min), 1 h per run (2
    h for TLC as Quint runs it on one worker), each started on an idle
-   machine.
+   machine. Since exp-010, runs never overlap, from any campaign (a lock),
+   and each record says what the rest of the machine did during the run
+   (its CPU time and the CPU pressure stall time) and which harness ran it
+   (the hash of `bench/`, `checkers/`, `scripts/` and the oracle,
+   `bench/harness_hash.py`); `bench/summary.py` marks the cells where a
+   run shared the machine.
 
 A run that does not match the oracle is a mismatch, never a timing. Times
 are wall times of the whole process, start-up included; a checker's build
@@ -106,8 +111,9 @@ TLC's slow runs on 64 workers (exp-004), the counterexample searches
 (exp-005), what the oracle's count on `design_fork` counts (exp-006), TLC
 as Quint runs it on every cell of TLC tuned (exp-007, 216 runs), and a
 review's corrections: the oracle rerun on today's corpus, warpspec's other
-backends, what a violation is compared on (exp-008), and Méharée's timing
-(exp-009).
+backends, what a violation is compared on (exp-008), Méharée's timing
+(exp-009), and what interference during a run looks like on the rig
+(exp-010).
 
 **In short.** TLC is easy to beat by a little and hard to beat by a lot. On
 the search of the whole state space, four of the eight checkers besides
@@ -274,8 +280,9 @@ the checkers' authors (`findings/`); what TLC does in its slow runs.
 - `oracle/`: the oracle's records and `oubliette.json`.
 - `checkers/`: one adapter per checker (version, command, output parser,
   what is compared), and the checkers' container (`Containerfile`).
-- `bench/`: one run (`run.sh`, `record.py`, the parsers), admission
-  (`admit.sh`, `in-container.sh`), timing (`timing.sh`), scoring
+- `bench/`: one run (`run.sh`, `record.py`, the parsers, the harness's
+  hash `harness_hash.py`), admission (`admit.sh`, `in-container.sh`),
+  timing (`timing.sh`, run as a campaign by `campaign.sh`), scoring
   (`rescore.py`), tables (`summary.py`) and the figure (`plot.py`).
 - `scripts/`: the export, the oracle, the rig's toolchains.
 - `findings/`: what the checkers do wrong on this corpus, each with a
@@ -302,13 +309,29 @@ outside until it is, and exp-009's records are the evidence.
 On the rig (Ubuntu 24.04, x86-64), with Veil's compiled checkers copied into
 `_runs/cache/veil/` from the laptop's admission:
 
+    loginctl enable-linger                   # once: user units outlive the ssh session
     scripts/rig-setup.sh && . scripts/rig-env.sh
     scripts/oracle.sh -j 14                  # oracle/: TLC on one worker, 8 GiB of heap each
-    bench/timing.sh -t 3600 tlc:tuned tla-mc:compile -- design_core:1,8,32,64
+    bench/harness_hash.py                    # the laptop's at the commit, if the copy is rsync'd
 
-and for Méharée, with its opam switch and checkout on the rig:
+A timed campaign runs `bench/timing.sh` in a systemd user unit, so that it
+outlives the session that started it; any later session follows it:
 
-    MEHAREE_SWITCH=meharee MEHAREE_ROOT=<checkout> bench/timing.sh meharee:generated
+    bench/campaign.sh start core -t 3600 tlc:tuned tla-mc:compile -- design_core:1,8,32,64
+    bench/campaign.sh status [core]          # items done, the run under way, the last records
+    bench/campaign.sh log core -f            # its log; journalctl --user -u bench-core for the unit
+    bench/campaign.sh stop core              # the run under way is not recorded
+
+Its records, progress, log and the harness's manifest are in
+`_runs/campaigns/core/`. For Méharée, with its opam switch and checkout on
+the rig:
+
+    MEHAREE_SWITCH=meharee MEHAREE_ROOT=<checkout> bench/campaign.sh start meharee meharee:generated
+
+Runs take an exclusive lock, `$BENCH_LOCK` (default
+`~/.local/state/bench/rig.lock`), from their idle wait to their end: any
+other job that must not run beside a timed run takes it too, with
+`flock "$BENCH_LOCK" <command>`.
 
 Then, anywhere:
 

@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-12-24: the rig's runs, safer to trust (exp-010)
+
+- `bench/campaign.sh`: a timed campaign runs `bench/timing.sh` in a
+  transient systemd user unit (`bench-NAME`), so it outlives the session
+  that started it. Any later session follows it with `status`,
+  `log NAME -f` or `stop`, and finds its records, progress, log, command
+  and harness manifest under `_runs/campaigns/NAME/`. Linger is on for the
+  user on the rig (`loginctl enable-linger`, no admin needed).
+- `bench/timing.sh`: from the idle wait to the end of each run it holds an
+  exclusive `flock` on `$BENCH_LOCK` (default
+  `~/.local/state/bench/rig.lock`, outside the checkout), so runs never
+  overlap across campaigns; the wait is the tag `lock_wait_s`. It keeps a
+  progress file (items planned and done, the current run and its phase)
+  and prints a line per step; a stop says which run it lost.
+- Every record now says what the rest of the machine did during the run
+  (`others_cpu_s`, `others_cores` from `/proc/stat`; `cpu_some_s` from
+  `/proc/pressure/cpu`) and which harness ran it (`harness.sha256`, from
+  `bench/harness_hash.py`, reproducible with coreutils, and the git commit
+  in a checkout). The rig's copy stays rsync'd: its hash is checked against
+  the laptop's.
+- exp-010 (rig) sets the threshold from data: idle, the rest of the
+  machine uses at most 0.045 cores; injected busy loops show as N threads
+  × D s almost exactly, and slow TLC by 4 to 5% at 2 cores, 16 to 19% at
+  7; the CPU pressure stall time does not react. `bench/summary.py` ends a
+  cell with `!` when a timed run had over 0.1 cores beside it, and lists
+  those runs. Older records print as before.
+- README ("Method", "Layout", "Running") and CLAUDE.md say how.
+
 ## 2026-12-23: Méharée, a tenth checker (exp-009)
 
 - `checkers/meharee.sh`: Méharée, the author's own checker, compiles
