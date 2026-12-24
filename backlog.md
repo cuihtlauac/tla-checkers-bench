@@ -2,6 +2,43 @@
 
 First item first. Done items move to `changelog.md`.
 
+## Make the rig's runs safer to trust
+
+Before the next timed runs. The rig is shared (other users' processes run
+there), and two sessions timed on it on 2026-12-23. A cluster scheduler
+(Nomad) and a metrics stack (Prometheus, Grafana) were considered and set
+aside: one timing machine that must be idle wants exclusive use, not job
+packing; their agents would run on the timed cores; and 15 s samples in an
+external store would neither resolve sub-second runs nor stay in the
+append-only records. Four smaller changes instead:
+
+- **A lock between campaigns.** `bench/timing.sh`'s idle wait only sees
+  load already running: two campaigns can both find the machine idle and
+  start together. Take an exclusive `flock` on a lock file outside the
+  checkout (so that another checkout or Méharée's own scripts can take it
+  too), held from the idle wait through the end of each run, and record the
+  time spent waiting for it as a tag.
+- **Interference during a run, in the record.** A record says the machine
+  was idle when the run started (`busy_cores_before`, the load), not
+  whether another job arrived in the middle; exp-004 needed `top` every
+  5 s to rule that out. In `bench/run.sh`, read `/proc/stat` and
+  `/proc/pressure/cpu` before and after the run; `bench/record.py` records
+  the CPU time the rest of the machine used meanwhile (the machine's busy
+  time minus the run's user and system time) and the CPU-pressure stall
+  time (`some total`). Then decide, from the data, the threshold at which
+  `bench/summary.py` flags a run.
+- **Which harness ran, in the record.** The rig's copy is rsync'd, not a
+  git clone, and exp-009 had to prove by sha256 which harness it ran.
+  Record a hash of the harness (`bench/`, `checkers/`, `scripts/`,
+  `oracle/oubliette.json`, computed from the files, since the rig has no
+  git history), or make the rig's copy a git clone and record its commit
+  and whether it is clean.
+- **Campaigns that outlive the ssh session.** Run them as transient user
+  units (`systemd-run --user --unit=bench-<name>`, logs through
+  `journalctl --user -u bench-<name>`), which needs linger for the user on
+  the rig (`loginctl enable-linger`; off now, and it may need the rig's
+  admin). The README's "Running" says how.
+
 ## Why warpspec is slow on this corpus
 
 On the rig warpspec took 1,629 s on `design_core` with 32 workers, where TLC
