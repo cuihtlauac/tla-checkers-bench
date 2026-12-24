@@ -50,8 +50,11 @@ for c, r in sorted(latest.items()):
             bad.append(f"{c}: {r['verdict']} {r['distinct']} {r['depth']}, README {v} {d} {dep}")
     elif r["verdict"] != "violation" or r["violated"] != "q_inv":
         bad.append(f"{c}: {r['verdict']} {r['violated']}, expected a violation of q_inv")
+    # left (states left on TLC's queue) is kept for the checkers that compare
+    # it themselves (Méharée's scripts/compare.py); the bench compares it
+    # nowhere (bench/record.py)
     oracle[c] = {k: r[k] for k in ("verdict", "violated", "distinct", "generated",
-                                   "depth", "trace_length", "trace_actions")}
+                                   "left", "depth", "trace_length", "trace_actions")}
     oracle[c]["tlc"] = r["version"]
     # the hash of the corpus the run read (bench/run.sh: the configuration's
     # lines of corpus/SHA256SUMS), which must be today's

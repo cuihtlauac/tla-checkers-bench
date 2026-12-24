@@ -4,6 +4,7 @@
   "depth": 41,
   "distinct": 2796770,
   "generated": 171718041,
+  "left": 0,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": null,
   "trace_length": null,
@@ -15,6 +16,7 @@
   "depth": 16,
   "distinct": 9992420,
   "generated": 93248144,
+  "left": 4530752,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -43,6 +45,7 @@
   "depth": 16,
   "distinct": 5183425,
   "generated": 49150567,
+  "left": 2417527,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -71,6 +74,7 @@
   "depth": 16,
   "distinct": 9992420,
   "generated": 93248144,
+  "left": 4530752,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -99,6 +103,7 @@
   "depth": 5,
   "distinct": 213,
   "generated": 864,
+  "left": 105,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -116,6 +121,7 @@
   "depth": 4,
   "distinct": 39,
   "generated": 608,
+  "left": 29,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -132,6 +138,7 @@
   "depth": 7,
   "distinct": 759,
   "generated": 18690,
+  "left": 383,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -151,6 +158,7 @@
   "depth": 7,
   "distinct": 749,
   "generated": 18256,
+  "left": 377,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -170,6 +178,7 @@
   "depth": 8,
   "distinct": 1359,
   "generated": 36134,
+  "left": 602,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -190,6 +199,7 @@
   "depth": 3,
   "distinct": 22,
   "generated": 44,
+  "left": 19,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -205,6 +215,7 @@
   "depth": 4,
   "distinct": 293,
   "generated": 798,
+  "left": 252,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -221,6 +232,7 @@
   "depth": 4,
   "distinct": 36,
   "generated": 514,
+  "left": 28,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -237,6 +249,7 @@
   "depth": 8,
   "distinct": 6352,
   "generated": 32147,
+  "left": 3715,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
@@ -257,6 +270,7 @@
   "depth": 4,
   "distinct": 31,
   "generated": 502,
+  "left": 23,
   "tlc": "tla2tools.jar 1.8.0 (b6cd3c359d6b), openjdk version 25.0.5.1 2026-11-17 LTS",
   "trace_actions": [
    "Initial predicate",
