@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-24: the oracle keeps `left` (PR 4)
+
+- `scripts/oracle.sh` keeps `left` (TLC's states left on the queue) in
+  `oracle/oubliette.json`, rebuilt with `--rebuild` from the same records,
+  with no TLC rerun. The bench compares it nowhere (`bench/record.py`);
+  Méharée's `scripts/compare.py` does. A review (Fable) found no defect:
+  the rebuild reproduces the file byte for byte, and both oracle records of
+  each configuration agree on `left`.
+- The harness hash changes (`25ae74b1…`): rsync the rig's copy before its
+  next campaign.
+
 ## 2026-12-24: a threshold for the laptop (exp-012)
 
 - exp-012 repeats exp-010's calibration on the laptop, with Veil builds
