@@ -101,24 +101,7 @@ os.replace(tmp, path)' "$progress" "$started" "$planned" "$done_items" "$runs" "
 trap 'echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [$item/$planned] $checker:$mode $config w=$workers: stopped in phase $phase"
   progress stopped stopped; exit 143' TERM INT
 
-busy_cores() { # cores busy over 2 s
-  local a b
-  a=($(head -1 /proc/stat)); sleep 2; b=($(head -1 /proc/stat))
-  python3 -I -c '
-import os, sys
-a = list(map(int, sys.argv[1].split())); b = list(map(int, sys.argv[2].split()))
-d = [y - x for x, y in zip(a, b)]
-total, idle = sum(d), d[3] + d[4]
-print(f"{(total - idle) / total * os.cpu_count():.2f}")' "${a[*]:1}" "${b[*]:1}"
-}
-
-wait_idle() {
-  local t0=$SECONDS b
-  while b=$(busy_cores); python3 -I -c "import sys; sys.exit(float('$b') < 1)"; do
-    [ $((SECONDS - t0)) -gt 1800 ] && { echo "still busy ($b cores) after 30 min: running anyway" >&2; break; }
-  done
-  WAITED=$((SECONDS - t0)) BUSY=$b
-}
+. "$ROOT/bench/idle.sh"   # busy_cores, wait_idle
 
 cpus_for() { if [ "$1" -ge 32 ]; then echo 0-63; else echo "0-$(($1 - 1)),32-$((31 + $1))"; fi; }
 

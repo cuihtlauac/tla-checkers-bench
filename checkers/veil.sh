@@ -11,17 +11,22 @@
 #             rig runs the laptop's copies, without Quint or Lean.
 #
 # The checker is built once per configuration, by quint verify --backend veil
-# (Lean compiles it: about 100 s), stopped as soon as Quint starts the check,
-# and copied to _runs/cache/veil/<config>, since the workspace keeps only the
-# 4 checkers used last. The compilation's wall time goes into the record of
-# the run that built it (build_s); a Quint user's cold wait is build_s plus a
-# run. Builds hold a lock (_runs/cache/veil/.lock): the
-# checker is found as the one Quint touched last, which two builds at once
-# would confuse.
+# (Lean compiles it; bench/veil_build_time.sh times it, exp-011), stopped as
+# soon as Quint starts the check, and copied to $VEIL_CACHE/<config> (default
+# _runs/cache/veil), since the workspace keeps only the 4 checkers used last.
+# The compilation's wall time goes into the record of the run that built it
+# (build_s); a Quint user's cold wait is build_s plus a run. Builds hold a
+# lock ($VEIL_CACHE/.lock): the checker is found as the one Quint touched last,
+# which two builds at once would confuse. A configuration whose checker the
+# workspace still keeps is not built again: Quint runs the kept one (and
+# touches it), which is copied with no build_s, since the time to its start
+# is Quint's start-up, not a build (the 5.2 s that exp-002 recorded for
+# m_wipe_on_destroy, exp-011).
 
 MODES="checker"
 CORPUS_FILES=./quint/
 VEIL_WORKSPACE=${VEIL_WORKSPACE:-$(ls -d "$HOME"/.quint/veil/workspace-* 2>/dev/null | head -1)}
+VEIL_CACHE=${VEIL_CACHE:-$ROOT/_runs/cache/veil}
 
 veil_invariant() { awk -v c="$1" '$1 == c { print $2 }' "$ROOT/corpus/quint/INVARIANTS"; }
 
@@ -29,25 +34,26 @@ tool_version() { echo "$VEIL_VERSION"; }
 
 tool_parse() { python3 -I "$ROOT/bench/parse_veil.py" "$VEIL_INV" <"$1"; }
 
-veil_build() { # config: build the checker into _runs/cache/veil/<config>
-  mkdir -p "$ROOT/_runs/cache/veil"
-  local mark=$ROOT/_runs/cache/veil/.built-by-$$
+veil_build() { # config: build the checker into $VEIL_CACHE/<config>
+  mkdir -p "$VEIL_CACHE"
+  local mark=$VEIL_CACHE/.built-by-$$
   rm -f "$mark"
   (
     flock 9
     # another run may have built it while this one waited
-    [ -x "$ROOT/_runs/cache/veil/$1/checker" ] ||
+    [ -x "$VEIL_CACHE/$1/checker" ] ||
       { veil_build_locked "$1" && touch "$mark"; }
-  ) 9>"$ROOT/_runs/cache/veil/.lock"
-  [ -x "$ROOT/_runs/cache/veil/$1/checker" ] || return 1
+  ) 9>"$VEIL_CACHE/.lock"
+  [ -x "$VEIL_CACHE/$1/checker" ] || return 1
   # the build time belongs to the run that built it, not one that waited
-  if [ -f "$mark" ]; then BUILD_S=$(cat "$ROOT/_runs/cache/veil/$1/build_s"); rm -f "$mark"; fi
+  if [ -f "$mark" ]; then BUILD_S=$(cat "$VEIL_CACHE/$1/build_s" 2>/dev/null); rm -f "$mark"; fi
 }
 
 veil_build_locked() {
-  local c=$1 cache=$ROOT/_runs/cache/veil/$1 src t0 dir="" pid
+  local c=$1 cache=$VEIL_CACHE/$1 src t0 dir="" pid kept
   src=$(mktemp -d "$ROOT/_runs/veil-build.XXXXXX")
   cp "$ROOT"/corpus/quint/*.qnt "$src/"
+  kept=$(ls -d "$VEIL_WORKSPACE"/.lake/quint_checkers/*/ 2>/dev/null)
   t0=$(date +%s.%N)
   (cd "$src" && exec npx --no-install quint verify --backend veil \
     --main="$c" --invariant="$VEIL_INV" oubliette_mc.qnt >"$src/build.log" 2>&1) &
@@ -69,7 +75,12 @@ veil_build_locked() {
     echo "veil.sh: no checker built for $c ($src/build.log)" >&2; return 1; }
   mkdir -p "$cache"
   cp "$dir/checker" "$dir/variables.json" "$cache/"
-  echo "$BUILD_S" >"$cache/build_s"
+  if grep -qxF -- "$dir" <<<"$kept"; then
+    echo "veil.sh: Quint reused the workspace's checker for $c: no build time" >&2
+    BUILD_S=""
+  else
+    echo "$BUILD_S" >"$cache/build_s"
+  fi
   echo "Quint $(cd "$ROOT" && npx --no-install quint --version), Veil $(
     sed -n 's|.*verse-lab/veil" @ "\([0-9a-f]\{12\}\).*|\1|p' \
       "$VEIL_WORKSPACE/lakefile.lean")" >"$cache/version"
@@ -77,7 +88,7 @@ veil_build_locked() {
 }
 
 tool_command() { # spec_dir config workers mode
-  local c=$2 w=$3 cache=$ROOT/_runs/cache/veil/$2
+  local c=$2 w=$3 cache=$VEIL_CACHE/$2
   VEIL_INV=$(veil_invariant "$c")
   BUILD_S=""
   [ -x "$cache/checker" ] || veil_build "$c" || return 1

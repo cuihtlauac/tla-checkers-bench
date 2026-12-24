@@ -53,3 +53,8 @@ correction is a new entry that links to the one it supersedes.
   TLC on 32 workers by 4 to 5%, 7 by 16 to 19%; the CPU pressure stall
   time does not react. `bench/summary.py` marks runs over 0.1 cores.
   [results/2026-12-24-exp-010-interference.md](results/2026-12-24-exp-010-interference.md)
+- 2026-12-24, exp-011: Veil's build times on an idle laptop: 50.4 to 54.2 s
+  for every configuration, against 111 to 206 s for the `design_*` ones
+  under load in exp-002; exp-002's 5.2 s for `m_wipe_on_destroy` was Quint
+  reusing a kept checker, which `checkers/veil.sh` now detects.
+  [results/2026-12-24-exp-011-veil-build.md](results/2026-12-24-exp-011-veil-build.md)

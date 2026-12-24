@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-24: Veil's compile times, on an idle laptop (exp-011)
+
+- `bench/veil_build_time.sh` builds each configuration's Veil checker from
+  a cold workspace, on the laptop: it moves Quint's kept checkers away,
+  waits for an idle machine before each build, and runs the build in a
+  transient systemd user scope whose cgroup counts all its CPU time (GNU
+  time misses part of it). Its records go to `_runs/veil-rebuild/`, and
+  `_runs/cache/veil` (the rig's checkers) stays untouched.
+- `checkers/veil.sh`: the cache is `$VEIL_CACHE` (default unchanged). A
+  configuration whose checker Quint's workspace still keeps is not built:
+  Quint runs and touches the kept one, which the adapter took for a fresh
+  build, recording Quint's start-up as `build_s` (exp-002's 5.2 s for
+  `m_wipe_on_destroy`). It now copies a reused checker with no `build_s`.
+- `bench/idle.sh`: the idle wait, out of `bench/timing.sh`, which sources
+  it.
+- exp-011: every build takes 50.4 to 54.2 s, whatever the configuration,
+  against 111 to 206 s for the `design_*` configurations in exp-002, when
+  the laptop was not idle. A fresh build is not byte for byte the cached
+  checker. The README says 50 to 54 s for any configuration.
+- The harness hash changes (`e375a549…`): rsync the rig's copy before its
+  next campaign.
+
 ## 2026-12-24: the rig's runs, safer to trust (exp-010)
 
 - `bench/campaign.sh`: a timed campaign runs `bench/timing.sh` in a

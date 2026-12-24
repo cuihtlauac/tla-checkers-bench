@@ -112,8 +112,8 @@ TLC's slow runs on 64 workers (exp-004), the counterexample searches
 as Quint runs it on every cell of TLC tuned (exp-007, 216 runs), and a
 review's corrections: the oracle rerun on today's corpus, warpspec's other
 backends, what a violation is compared on (exp-008), Méharée's timing
-(exp-009), and what interference during a run looks like on the rig
-(exp-010).
+(exp-009), what interference during a run looks like on the rig
+(exp-010), and Veil's build times on an idle laptop (exp-011).
 
 **In short.** TLC is easy to beat by a little and hard to beat by a lot. On
 the search of the whole state space, four of the eight checkers besides
@@ -239,9 +239,8 @@ s, start-up included, except tlx's default mode (8 to 39 s, spent on its
 reduction analysis). From a cold cache, tla-mc `-compile` adds about 19 s of
 compilation per spec, and Méharée 5.6 s on the rig: 4.8 s for its front end
 over the whole corpus, once, and 0.8 s for the configuration's checker.
-Veil adds 49 to 64 s for a mutant (5 s for
-`m_wipe_on_destroy`) and 111 to 206 s for a `design_*` configuration,
-measured on the laptop while admission ran.
+Veil adds 50 to 54 s for any configuration, measured on an idle laptop
+(exp-011).
 TLC on 32 or 64 workers returned a counterexample 1 to 3 states longer than
 the shortest in 168 of its 240 mutant runs, however it was run; every other
 checker returned a shortest one (exp-007).
@@ -282,7 +281,8 @@ the checkers' authors (`findings/`); what TLC does in its slow runs.
   what is compared), and the checkers' container (`Containerfile`).
 - `bench/`: one run (`run.sh`, `record.py`, the parsers, the harness's
   hash `harness_hash.py`), admission (`admit.sh`, `in-container.sh`),
-  timing (`timing.sh`, run as a campaign by `campaign.sh`), scoring
+  timing (`timing.sh`, run as a campaign by `campaign.sh`; the idle wait
+  `idle.sh`), Veil's build times (`veil_build_time.sh`), scoring
   (`rescore.py`), tables (`summary.py`) and the figure (`plot.py`).
 - `scripts/`: the export, the oracle, the rig's toolchains.
 - `findings/`: what the checkers do wrong on this corpus, each with a
@@ -299,6 +299,7 @@ it) and Oubliette checked out beside this repository:
     scripts/export-corpus.sh --check         # corpus/; same TLA+ as quint verify --backend tlc
     podman build -t tla-checkers-bench-checkers -f checkers/Containerfile checkers
     bench/admit.sh                           # _runs/admission.jsonl
+    bench/veil_build_time.sh                 # _runs/veil-rebuild/: Veil's cold builds, on an idle laptop
 
 Méharée runs on the host: it needs opam with OCaml 5.5.2, dune 3.25.0 and
 yojson, Node, and `MEHAREE_ROOT` set to a checkout of it with no

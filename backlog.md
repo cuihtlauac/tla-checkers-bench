@@ -2,15 +2,6 @@
 
 First item first. Done items move to `changelog.md`.
 
-## Re-measure Veil's compile times
-
-Veil's compile times (`_runs/cache/veil/*/build_s`: 111 to 206 s for the
-`design_*` configurations, 49 to 64 s for the mutants but 5 s for
-`m_wipe_on_destroy`) were measured on the laptop while admission ran, and
-the rig's Veil checkers are those builds copied over: time one build on an
-idle laptop, and replace the README's figures, which say they were measured
-under load.
-
 ## What TLC does in its slow runs on 64 workers
 
 exp-004: on `design_core` with 64 workers, a third of TLC's runs do about
