@@ -7,7 +7,9 @@ the first counterexample (design_fork).
   bench/plot.py [--oracle oracle/oubliette.json] [-o DIR] RECORDS.jsonl...
 
 The README's figure is drawn from every timed run on the rig, the records
-of exp-003, exp-004, exp-007 and exp-009, pooled per cell.
+of exp-003, exp-004, exp-007 and exp-009, pooled per cell. Of a checker
+and mode with runs of several versions, only the version of its most recent
+run is drawn; the others are named on stderr.
 
 Writes DIR/speedup-light.svg and DIR/speedup-dark.svg (default DIR:
 figures), one per colour scheme, for a <picture> element. The speed-up is
@@ -208,7 +210,7 @@ def main():
     a = p.parse_args()
     with open(a.oracle) as f:
         oracle = json.load(f)
-    sp = speedups(cells(a.records, oracle))
+    sp = speedups(cells(a.records, oracle, newest=True))
     core = sp[("design_core", 64)]
     # rows: fastest on the whole state space with all threads first; the
     # refusals last

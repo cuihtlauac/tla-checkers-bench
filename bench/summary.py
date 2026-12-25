@@ -15,6 +15,10 @@ A cell ends with "!" when, during one of its timed runs, the rest of the
 machine used more than its host's OTHERS_CORES_MAX cores on average
 (others_cores, from bench/record.py); those runs are listed under the
 tables. Records made before bench/record.py measured it are never marked.
+
+Runs of different versions of a checker and mode are never pooled: when the
+records hold several, each version is a row of its own,
+"checker:mode@version" (and the speed-up needs a single tlc:tuned).
 """
 import argparse
 import json
@@ -47,24 +51,46 @@ def others_max(record):
     return OTHERS_CORES_MAX.get(record.get("host"), min(OTHERS_CORES_MAX.values()))
 
 
-def cells(paths, oracle, config=None):
+def cells(paths, oracle, config=None, newest=False):
     """{(config, workers): {"checker:mode": cell}}, where a cell is a tuple
     (median wall s, n, min, max, median RSS GiB, only the warm-up, the runs
     over their host's OTHERS_CORES_MAX) for the matching runs, else the last
     run's status: ">TIMEOUT" for a timeout, "killed", "refused" for an
-    error."""
-    runs_of = {}
+    error.
+
+    Runs of different versions of a checker:mode are different checkers,
+    never pooled. When the records hold several versions of one, its rows
+    are "checker:mode@version", one per version; with newest, only the
+    version of its most recent run is kept, under "checker:mode", and the
+    versions left out are named on stderr."""
+    records = []
     for path in paths:
         with open(path) as f:
             for line in f:
                 r = json.loads(line)
-                if config and r["config"] != config:
-                    continue
-                r = {**r, "depth": depth_of(r)}
-                st, _ = status(r, oracle.get(r["config"]), r["exit_code"], compare_of(r),
-                               r.get("wall_s"), r.get("timeout_s"))
-                key = (r["config"], r["workers"])
-                runs_of.setdefault(key, {}).setdefault(f"{r['checker']}:{r['mode']}", []).append((st, r))
+                if not config or r["config"] == config:
+                    records.append(r)
+    last = {}  # checker:mode -> {version: its most recent start}
+    for r in records:
+        v = last.setdefault(f"{r['checker']}:{r['mode']}", {})
+        v[r["version"]] = max(v.get(r["version"], ""), r["started"])
+    keep = {cm: max(v, key=v.get) for cm, v in last.items() if len(v) > 1}
+    if newest:
+        for cm, k in sorted(keep.items()):
+            print(f"{cm}: {k} only; left out: {'; '.join(sorted(set(last[cm]) - {k}))}",
+                  file=sys.stderr)
+    runs_of = {}
+    for r in records:
+        cm = f"{r['checker']}:{r['mode']}"
+        if cm in keep:
+            if not newest:
+                cm += f"@{r['version']}"
+            elif r["version"] != keep[cm]:
+                continue
+        r = {**r, "depth": depth_of(r)}
+        st, _ = status(r, oracle.get(r["config"]), r["exit_code"], compare_of(r),
+                       r.get("wall_s"), r.get("timeout_s"))
+        runs_of.setdefault((r["config"], r["workers"]), {}).setdefault(cm, []).append((st, r))
     result = {}
     for key, rows in runs_of.items():
         out = result[key] = {}
@@ -100,7 +126,8 @@ def main():
         tlc = out.get("tlc:tuned")
         base = tlc[0] if isinstance(tlc, tuple) else None
         print(f"\n{config}, {workers} worker{'s' if workers > 1 else ''}")
-        print(f"  {'checker:mode':20} {'median s':>9} {'n':>2} {'min-max s':>17} {'RSS GiB':>8} {'vs TLC':>7}")
+        wd = max([20, *map(len, out)])
+        print(f"  {'checker:mode':{wd}} {'median s':>9} {'n':>2} {'min-max s':>17} {'RSS GiB':>8} {'vs TLC':>7}")
 
         def key(item):
             v = item[1]
@@ -110,10 +137,10 @@ def main():
                 med, n, lo, hi, rss, w, b = v
                 busy += [(cm, r) for r in b]
                 x = f"{base / med:6.2f}x" if base else ""
-                print(f"  {cm:20} {med:9.1f} {n:>2}{'w' if w else ' '}"
+                print(f"  {cm:{wd}} {med:9.1f} {n:>2}{'w' if w else ' '}"
                       f"{lo:8.1f}-{hi:<8.1f} {rss:8.2f} {x:>7}" + (" !" if b else ""))
             else:
-                print(f"  {cm:20} {v:>9}")
+                print(f"  {cm:{wd}} {v:>9}")
     if busy:
         print("\n! the rest of the machine used over its host's threshold"
               f" ({', '.join(f'{h} {v}' for h, v in OTHERS_CORES_MAX.items())} cores) during:")
