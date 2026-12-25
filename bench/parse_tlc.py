@@ -3,7 +3,9 @@
 object with what the benchmark compares:
 
   verdict       "ok" (no error found), "violation" (an invariant is
-                violated), or "error" (anything else; see "error")
+                violated), "deadlock" (a state with no successor, which
+                TLC reports unless run with -deadlock), or "error"
+                (anything else; see "error")
   violated      the name of the violated invariant
   distinct      distinct states found (last summary line)
   generated     states generated (last summary line)
@@ -38,6 +40,8 @@ def parse(text):
     m = re.search(r"Error: Invariant (\S+) is violated", text)
     if m:
         out["verdict"], out["violated"] = "violation", m.group(1)
+    elif re.search(r"^Error: Deadlock reached\.", text, re.M):
+        out["verdict"] = "deadlock"
     elif re.search(r"No error has been found", text):
         out["verdict"] = "ok"
     else:
