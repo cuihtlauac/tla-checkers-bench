@@ -10,8 +10,12 @@ Newest first.
   Méharée's `scripts/compare.py` does. A review (Fable) found no defect:
   the rebuild reproduces the file byte for byte, and both oracle records of
   each configuration agree on `left`.
-- The harness hash changes (`25ae74b1…`): rsync the rig's copy before its
-  next campaign.
+- The harness hash changes (`25ae74b1…`). The rig's copy was rsync'd the
+  same day, with exp-011's and exp-012's changes: its hash matches the
+  laptop's.
+- A survey of Quint specs under TLC (laptop, not recorded) found no second
+  model usable as published; `backlog.md` has what it found, and the
+  user's decision that the corpus may hold instance modules written here.
 
 ## 2026-12-24: a threshold for the laptop (exp-012)
 
