@@ -5,7 +5,10 @@
 # Mode:
 #   generated   Méharée's front end and generator write one OCaml checker
 #               per configuration, built with dune's release profile and run
-#               with --workers N.
+#               with --workers N, and --no-deadlock where the checker has it:
+#               Méharée checks deadlock by default, as TLC does, and the
+#               bench runs TLC with -deadlock (a commit before the flag has
+#               no deadlock check).
 #
 # Environment:
 #   MEHAREE_ROOT    a git checkout of Méharée, with no uncommitted change:
@@ -96,4 +99,10 @@ tool_command() { # spec_dir config workers mode
   meharee_build "$c" || return 1
   FLAGS="--workers $w"
   CMD=("$MEHAREE_CACHE/_build/default/gen/$c/main.exe" --workers "$w")
+  local help
+  help=$("${CMD[0]}" --help 2>/dev/null) || true
+  if grep -q -- '^ *--no-deadlock ' <<<"$help"; then
+    FLAGS="$FLAGS --no-deadlock"
+    CMD+=(--no-deadlock)
+  fi
 }
