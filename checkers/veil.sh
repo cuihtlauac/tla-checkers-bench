@@ -1,5 +1,7 @@
-# Quint's Veil backend (Quint 0.35.0): an explicit-state checker that Veil
-# compiles from the Quint spec (corpus/quint), not from the TLA+ corpus.
+# Quint's Veil backend (the Quint of package.json; each cached checker's
+# version file names the Quint that built it, 0.35.0 for every Veil run that
+# lab/ records so far): an explicit-state checker that Veil compiles from the
+# Quint spec (corpus/quint), not from the TLA+ corpus.
 # Sourced by bench/run.sh, on the host (it is Quint, which Oubliette uses).
 #
 # Mode:

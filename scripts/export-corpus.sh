@@ -75,7 +75,7 @@ for c in $ORDER; do
     die "$c: Oubliette's spec/check.sh does not check ${INV[$c]} (EXPECT changed?)"
 done
 [ -f "$APALACHE_JAR" ] || die "no $APALACHE_JAR (run quint verify once)"
-[ "$("${QUINT[@]}" --version)" = 0.35.0 ] || die "Quint is not 0.35.0 (npm ci)"
+[ "$("${QUINT[@]}" --version)" = 0.35.1 ] || die "Quint is not 0.35.1 (npm ci)"
 if ss -ltn | grep -q ":$PORT\b"; then die "port $PORT is in use"; fi
 
 mkdir -p _runs

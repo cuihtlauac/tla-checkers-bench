@@ -2,6 +2,17 @@
 
 First item first. Done items move to `changelog.md`.
 
+## Rebuild Veil's checkers with Quint 0.35.1
+
+Quint is pinned at 0.35.1, but Veil's checkers in `_runs/cache/veil` (and
+the rig's copies) are those that 0.35.0 built, as every Veil record in
+`lab/` says. 0.35.1 escapes `st`, which Oubliette's spec uses throughout,
+in another way, so a checker built now is another checker: Veil's column
+needs it built, admitted and timed again. Move `_runs/cache/veil` aside,
+rebuild (`bench/admit.sh`; `bench/veil_build_time.sh` for the cold build
+times of exp-011), check that each new `version` file names 0.35.1, then
+copy the checkers to the rig and rerun Veil's timing campaign there.
+
 ## What TLC does in its slow runs on 64 workers
 
 exp-004: on `design_core` with 64 workers, a third of TLC's runs do about
@@ -72,7 +83,7 @@ a directory and `SOURCE` hashes per model), run the oracle, then the
 checkers.
 
 Add, for which constructs each checker accepts, the small specs that TLC
-finishes in seconds: Quint 0.35.0's `examples/classic/distributed`
+finishes in seconds: Quint 0.35.1's `examples/classic/distributed`
 `ewd840` (`ewd840_3`, `Inv`), `ewd426_4` (`tokenInv`), `two_phase_commit`
 (`two_phase_commit_3` and `_7`, 296 k states), `puzzles/prisoners`
 (`prisoners3`, `safetyInv`), and Choreo's `two_phase_commit`
@@ -82,16 +93,15 @@ Ruled out: ChonkyBFT (2.4 M distinct states at depth 3 after 180 s), Bakery
 (8.5 M at depth 34 after 900 s), Paxos (quint-co/quint#1284: the `Voting`
 instance's variables are unassigned in the initial state), bank and gradual
 Ponzi (integers beyond TLC's range), ZKsync's upgrade state machine (out of
-memory), secret santa (one action is both init and step), and the three in
-the next item.
+memory), secret santa (one action is both init and step), Neutron DEX's
+`dexEvolution` (`allInvariants`: 540 k at depth 4 after 180 s) and
+Alpenglow's `some_byz` (`agreement`: 263 k at depth 7 after 180 s), both
+quint-llm-kit's copies.
 
-## Report Apalache's `getOnlyElement` refusal
-
-`quint compile --target tlaplus` (Quint 0.35.0, Apalache 0.62.4) fails on
-ConsensusAlg (`properValues`, `badValues`; Quint's examples), and on Neutron
-DEX's `dexEvolution` and Alpenglow's `some_byz` (quint-llm-kit's copies):
-"While converting operator application of defined operator
-'getOnlyElement' … No entry found for id N in lookup table". Check whether
-Quint or Apalache already knows it, and try quint-co/choreo's own Alpenglow.
-Then find the smallest spec that shows it and draft the issue with the
-upstream-contrib skill; the user files it.
+ConsensusAlg (Quint's `examples/classic/distributed/ConsensusAlgorithm`,
+`agreement`), which Quint 0.35.0 could not compile (`getOnlyElement`, fixed
+in 0.35.1 by quint-co/quint#2131), is half a candidate: `properValues`
+holds with 6,061,132 distinct states, depth 9, in 31 s; `badValues`
+(`ACTUAL_FAULTS = 2`, one more than `MAX_FAULTS`) reaches 34 M at depth 4
+after 180 s with no violation yet, where its comment expects one within 8
+steps. A smaller instance may break agreement sooner.

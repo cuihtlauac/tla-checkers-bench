@@ -31,7 +31,7 @@ and only then which is faster.
 | Diodor | 0.2.0 (git `9c6007a`) | Rust: AST and bytecode VM, exact state identity |
 | TLA-ts | npm `tla` 0.0.23 | TLC reimplemented in TypeScript |
 | everystate | 0.4.13 | Rust interpreter |
-| Quint's Veil backend | Quint 0.35.0, Veil `57447722e7f2` | compiled checker on Quint directly |
+| Quint's Veil backend | Quint 0.35.0 (the cached checkers; the pin is now 0.35.1), Veil `57447722e7f2` | compiled checker on Quint directly |
 | Méharée (the author's own, unreleased) | commit `db8d869f0583`, sources `fd930e75955d6ab8`; front end on Quint 0.35.0 | OCaml checker compiled from Quint directly, TLC's search |
 
 Left out, each for a reason: tlx for Elixir (a front end that runs TLC);
@@ -44,7 +44,8 @@ tla-mc forks; warpspec on GPU (no NVIDIA GPU here).
 ## Corpus
 
 Oubliette's 14 short configurations (`corpus/oubliette/`), exported from
-Quint 0.35.0 through Apalache 0.62.4 by `scripts/export-corpus.sh`:
+Quint 0.35.1 through Apalache 0.62.4 by `scripts/export-corpus.sh` (0.35.0
+exported the same TLA+):
 
 - `design_core`: the core holds (`safety`), exhaustively: 2,796,770
   distinct states, depth 41;
@@ -298,7 +299,7 @@ the checkers' authors (`findings/`); what TLC does in its slow runs.
 On the laptop, with Quint's Apalache in `~/.quint` (`quint verify` installs
 it) and Oubliette checked out beside this repository:
 
-    npm ci                                   # Quint 0.35.0, pinned
+    npm ci                                   # Quint 0.35.1, pinned
     scripts/export-corpus.sh --check         # corpus/; same TLA+ as quint verify --backend tlc
     podman build -t tla-checkers-bench-checkers -f checkers/Containerfile checkers
     bench/admit.sh                           # _runs/admission.jsonl

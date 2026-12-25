@@ -1,5 +1,5 @@
 2dd033a9407b570f58ba4efe7c726f0eb734f3b3fa184d3cc056048883cfe495  ./LICENSE-apalache
-02e2a6602dbea17c1bfd9f5ec465e5884472888563e4dd9e481df13c12460339  ./SOURCE
+809340a4fb26bf2ae5c0b9a2b901ae0b7f096e36f7441bdb4e004a30c5862320  ./SOURCE
 a9115b404e72c58fd085f81bc59cc918f8adac49feabfb57f8e285bc7ab5cfac  ./oubliette/design_core/Apalache.tla
 d29b8c6b11703c69a0b930b2ef09aa3f16a82ef7a7b74aac276cdd9801f239b0  ./oubliette/design_core/Variants.tla
 6f060d55fc5bf8ff8b4c8fe401dcab076f6f7a2ea15392c760beb51712e08395  ./oubliette/design_core/design_core.cfg

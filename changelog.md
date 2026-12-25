@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-25: Quint 0.35.1
+
+- The `getOnlyElement` refusal was already fixed upstream:
+  quint-co/quint#2131 (closing #1568), released in Quint 0.35.1, replaces
+  `getOnlyElement`, `q::debug`, `foldr` and `allListsUpTo`, which Apalache
+  does not implement, with Quint definitions before Apalache reads the
+  spec. Nothing to report. Neutron DEX had failed on `q::debug`, not
+  `getOnlyElement`.
+- Quint is pinned at 0.35.1. The corpus, exported again from its own Quint
+  sources (`OUBLIETTE=` a copy of `corpus/quint/`, since `../oubliette` has
+  moved on), is byte for byte the same but for `SOURCE`'s Quint line, and
+  `--check` matches all 14 configurations; `scripts/oracle.sh --rebuild`
+  passes on the new `SHA256SUMS`.
+- Veil's cached checkers stay those that Quint 0.35.0 built, and their runs
+  still record it. 0.35.1 escapes `st`, which Oubliette's spec uses, in
+  another way: a checker built now is another checker.
+- The four specs re-surveyed under TLC (laptop, 8 workers, 180 s, not
+  recorded): `backlog.md` has the counts. ConsensusAlg's `properValues`
+  holds in 31 s; the others are too large as published.
+- The harness hash changes: rsync the rig's copy before its next campaign.
+
 ## 2026-12-24: the oracle keeps `left` (PR 4)
 
 - `scripts/oracle.sh` keeps `left` (TLC's states left on the queue) in
