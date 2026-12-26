@@ -2,17 +2,6 @@
 
 First item first. Done items move to `changelog.md`.
 
-## Rebuild Veil's checkers with Quint 0.35.1
-
-Quint is pinned at 0.35.1, but Veil's checkers in `_runs/cache/veil` (and
-the rig's copies) are those that 0.35.0 built, as every Veil record in
-`lab/` says. 0.35.1 escapes `st`, which Oubliette's spec uses throughout,
-in another way, so a checker built now is another checker: Veil's column
-needs it built, admitted and timed again. Move `_runs/cache/veil` aside,
-rebuild (`bench/admit.sh`; `bench/veil_build_time.sh` for the cold build
-times of exp-011), check that each new `version` file names 0.35.1, then
-copy the checkers to the rig and rerun Veil's timing campaign there.
-
 ## What TLC does in its slow runs on 64 workers
 
 exp-004: on `design_core` with 64 workers, a third of TLC's runs do about
@@ -61,6 +50,12 @@ The user's decision (2026-12-24): the corpus may hold instance modules
 written here, beside upstream Quint sources pinned by commit. Once the
 first one lands, `CLAUDE.md`'s corpus rule says so.
 
+The user's decision (2026-12-26): this item breaks a validation loop.
+Méharée's only evidence at scale is agreement with TLC on Oubliette's
+configurations, and Oubliette relies on Méharée where TLC cannot reach.
+Méharée must be admitted and timed on the new model too, not only the
+third-party checkers.
+
 A survey on the laptop (TLC 1.8.0, 8 workers, caps of 90 to 900 s; not
 recorded) found no Quint spec that can be used as published. The industrial
 ones are sized for Apalache or for random simulation:
@@ -105,3 +100,32 @@ holds with 6,061,132 distinct states, depth 9, in 31 s; `badValues`
 (`ACTUAL_FAULTS = 2`, one more than `MAX_FAULTS`) reaches 34 M at depth 4
 after 180 s with no violation yet, where its comment expects one within 8
 steps. A smaller instance may break agreement sooner.
+
+## Méharée 6308188: admit and time again
+
+The Méharée session moved the rig's `~/meharee-src` to Méharée's main,
+6308188, 18 commits after exp-009's db8d869 (its sources are 8c44330's: the
+two commits after it change only Méharée's backlog). They bring deadlock
+checking on by default, fingerprints that tell short encodings apart, TLC's
+order on strings, record fields and variant tags, and an allocation-free
+`Fp.hash`. `checkers/meharee.sh` caches each commit's build apart, so
+exp-009 stands, but 6308188 is another checker.
+
+Deadlock: TLC runs with `-deadlock`, and before PR 5 the adapter passed
+Méharée only `--workers N`; from 8c44330 on, `design_fallback`,
+`design_fork`, `design_secretmem` and `m_unlocked_headers` would then stop
+on a deadlock (by Méharée's backlog), a mismatch. PR 5 (79b562e, merged
+2026-12-26) passes `--no-deadlock` and reads TLC's deadlock verdict; the
+rig's copy has it since 2026-12-26 (harness `bc4e30de…`).
+
+Then admit 6308188 on the laptop and time it on the rig (`summary.py` keeps
+the two versions apart). Méharée's front end still pins Quint 0.35.0 where
+this bench pins 0.35.1: say which Quint each Méharée record used.
+
+2026-12-26: the Méharée session, with the user's go-ahead, timed a later
+commit, 4b25584 (sources `80b95fada3db01fc`), on the rig: campaign
+`meharee-4b25584`, the default matrix, 178 runs, 0 not matching, at harness
+hash `bc4e30de…` (`--no-deadlock` passed). Its records are in the rig's
+`_runs/campaigns/meharee-4b25584/`; they are not admitted on the laptop nor
+recorded here. Which commit this item admits and records is the user's
+call.

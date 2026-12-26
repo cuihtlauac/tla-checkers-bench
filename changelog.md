@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-26: Veil with Quint 0.35.1 (exp-013)
+
+- Veil's 14 checkers were rebuilt with Quint 0.35.1 (Veil `57447722e7f2`,
+  the same workspace; Quint's Lean library rebuilt once, 101 s with the
+  first build). The cache holds, for each configuration, a cold build from
+  `bench/veil_build_time.sh`, so the checkers timed are the builds timed:
+  48.1 to 55.2 s, as under 0.35.0. Two of the 14 kept builds are slightly
+  over the laptop's 0.3-core threshold (`m_epoch_reuse` 0.304,
+  `m_wipe_on_destroy` 0.725) and no slower than the others; two of the four
+  build runs were spoiled (another session's TLC; an unexplained slowdown).
+  The 0.35.0 checkers are kept in `_runs/cache/veil-quint-0.35.0/`, on the
+  laptop and on the rig.
+- Admission on the laptop: 12 of 14 match. `design_secretmem` and
+  `design_fallback` need more than 8 GiB; the user chose to let the rig's
+  warm-ups check them, and all four matched.
+- Campaign `veil-0.35.1` on the rig, the default matrix: 168 runs, all
+  matching. Same states as 0.35.0 in every cell both ran, same speed
+  (medians within -5.2 to +5.3%). New: one worker on `design_secretmem` and
+  `design_fallback`, 565 and 571 s.
+- exp-013 records it (lab notebook). The README's Veil rows, build time
+  and figure are now 0.35.1's; `summary.py` (`5aff2c6`) keeps the versions
+  apart, and `plot.py` draws the newest.
+- `bench/admit.sh` passes `OOMPolicy=continue` to the capped scope, so a
+  run killed at the cap is recorded as killed instead of leaving no record
+  (`664a982`); `bench/veil_build_time.sh` no longer errors on an absent
+  cache.
+- "Méharée's generator reads only the constructs Oubliette uses" was true
+  of db8d869, the commit exp-009 timed; its fixtures came at b6f707c. The
+  README ties the claim to the commit timed; exp-009 stands.
+- `checkers/veil.sh`'s header changed, so the harness hash is now
+  `0c518eb2…`: the rig's copy (`bc4e30de…`, which the Veil and Méharée
+  campaigns of the day ran) needs an rsync before its next campaign.
+
 ## 2026-12-25: Quint 0.35.1
 
 - The `getOnlyElement` refusal was already fixed upstream:

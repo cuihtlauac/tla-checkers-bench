@@ -63,3 +63,10 @@ correction is a new entry that links to the one it supersedes.
   cost 8%, 3.7 cores 30%; the idle floor is 0.085 to 0.273 cores, so the
   laptop's threshold is 0.3 (the rig keeps 0.1).
   [results/2026-12-24-exp-012-laptop-interference.md](results/2026-12-24-exp-012-laptop-interference.md)
+- 2026-12-25 to 26, exp-013: Veil's checkers rebuilt with Quint 0.35.1,
+  admitted (laptop) and timed on the default matrix, 168 runs (rig): all
+  match the oracle, with the same states as 0.35.0's in every cell both
+  ran, the same speed (medians within -5.2 to +5.3%) and the same build
+  time (48.1 to 55.2 s); one worker on `design_secretmem` and
+  `design_fallback`: 565 and 571 s.
+  [results/2026-12-25-exp-013-veil-quint-0.35.1.md](results/2026-12-25-exp-013-veil-quint-0.35.1.md)

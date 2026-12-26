@@ -31,7 +31,7 @@ and only then which is faster.
 | Diodor | 0.2.0 (git `9c6007a`) | Rust: AST and bytecode VM, exact state identity |
 | TLA-ts | npm `tla` 0.0.23 | TLC reimplemented in TypeScript |
 | everystate | 0.4.13 | Rust interpreter |
-| Quint's Veil backend | Quint 0.35.0 (the cached checkers; the pin is now 0.35.1), Veil `57447722e7f2` | compiled checker on Quint directly |
+| Quint's Veil backend | Quint 0.35.1 (0.35.0 before exp-013), Veil `57447722e7f2` | compiled checker on Quint directly |
 | Méharée (the author's own, unreleased) | commit `db8d869f0583`, sources `fd930e75955d6ab8`; front end on Quint 0.35.0 | OCaml checker compiled from Quint directly, TLC's search |
 
 Left out, each for a reason: tlx for Elixir (a front end that runs TLC);
@@ -77,9 +77,12 @@ exported files.
    all 14. The cells the laptop did not run
    (`design_core`, Veil on `design_fallback`, tla-mc `-compile` on
    `m_double_release`) were admitted by their first matching run on the
-   rig. A run matches when its verdict and violated invariant equal the
-   oracle's and its counterexample is no shorter than the oracle's (a
-   shortest one: TLC on one worker searches breadth-first); on
+   rig. Veil's checkers rebuilt with Quint 0.35.1 (exp-013): 12 on the
+   laptop under the cap; `design_secretmem` and `design_fallback`, which
+   need more than 8 GiB on 4 workers, by their warm-ups on the rig. A run
+   matches when its verdict and violated invariant equal the oracle's and
+   its counterexample is no shorter than the oracle's (a shortest one: TLC
+   on one worker searches breadth-first); on
    `design_core`, when its distinct states and depth equal the oracle's.
 3. Timing, on the rig (AMD EPYC 7502P, 32 cores, 64 threads, 503.5 GiB):
    `design_core` on 1, 8, 32 and 64 workers, `design_fork` on 1 and 32, the
@@ -116,8 +119,9 @@ as Quint runs it on every cell of TLC tuned (exp-007, 216 runs), and a
 review's corrections: the oracle rerun on today's corpus, warpspec's other
 backends, what a violation is compared on (exp-008), Méharée's timing
 (exp-009), what interference during a run looks like on the rig
-(exp-010) and on the laptop (exp-012), and Veil's build times on an idle
-laptop (exp-011).
+(exp-010) and on the laptop (exp-012), Veil's build times on an idle
+laptop (exp-011), and Veil rebuilt with Quint 0.35.1, admitted and timed
+again (exp-013).
 
 **In short.** TLC is easy to beat by a little and hard to beat by a lot. On
 the search of the whole state space, four of the eight checkers besides
@@ -130,22 +134,23 @@ parallel search stops after a third of the states the others explore, at
 the price of a counterexample that can be longer than the shortest
 (exp-005, exp-007). Méharée, the author's own checker compiled from Quint,
 not released, goes further: 13 to 17 times TLC on the whole state space,
-5.4 times on the deep counterexample with 32 workers (exp-009). Its
-generator reads only the constructs Oubliette uses, so it shows what a
-compiled checker can reach on this model, not what a Quint user can run
-today.
+5.4 times on the deep counterexample with 32 workers (exp-009). At the
+commit timed, its generator read only the constructs Oubliette uses (small
+fixtures from TLC's tests came later; it still reads no Quint lists), so
+it shows what a compiled checker can reach on this model, not what a Quint
+user can run today.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/speedup-dark.svg">
-  <img src="figures/speedup-light.svg" alt="Speed-up over TLC (log scale) of each checker, on one worker and on many workers using all 64 threads. Whole state space: Méharée 17.2× and 13.0×, tla-mc -compile 4.6× and 6.2×, Veil 8.8× and 3.2×, Manyan, tla-mc and everystate 1.4× to 1.9×, tlx and warpspec slower than TLC, Diodor refuses. First counterexample: on one worker every checker but warpspec and Diodor beats TLC, by up to 15.2× (Méharée), 5.2× otherwise (tla-mc -compile); on 32 workers only Méharée, 5.4×, and tla-mc -compile, 2.6×, do.">
+  <img src="figures/speedup-light.svg" alt="Speed-up over TLC (log scale) of each checker, on one worker and on many workers using all 64 threads. Whole state space: Méharée 17.2× and 13.0×, tla-mc -compile 4.6× and 6.2×, Veil 8.8× and 3.3×, Manyan, tla-mc and everystate 1.4× to 1.9×, tlx and warpspec slower than TLC, Diodor refuses. First counterexample: on one worker every checker but warpspec and Diodor beats TLC, by up to 15.2× (Méharée), 5.2× otherwise (tla-mc -compile); on 32 workers only Méharée, 5.4×, and tla-mc -compile, 2.6×, do.">
 </picture>
 
 Each row is a checker: a ring for one worker, a dot for many workers on
 all 64 hardware threads (64 workers on `design_core`, 32 on
 `design_fork`), on a log scale where TLC tuned is 1×. `bench/plot.py`
 draws it from every timed run on the rig (exp-003, exp-004, exp-007,
-exp-009),
-pooled as in the tables below, which give every value.
+exp-009, exp-013), pooled as in the tables below, which give every value;
+for Veil, only the runs of its newest checkers (Quint 0.35.1, exp-013).
 
 **Correctness.** No checker gave a wrong answer that the oracle can see:
 every run that finished agrees with TLC. On `design_core` that means the
@@ -172,7 +177,7 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GiB heap):
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Méharée | **177** (17.2×) | **23.2** (16.8×) | **7.1** (16.3×) | **8.7** (13.0×) | 0.6–0.7 GiB |
 | tla-mc `-compile` | 667 (4.6×) | 86 (4.6×) | 22.6 (5.1×) | 18.1 (6.2×) | 0.4–1.5 GiB |
-| Veil (Quint) | 345 (8.8×) | 65 (6.0×) | 36 (3.2×) | 35 (3.2×) | 0.4–0.7 GiB |
+| Veil (Quint) | 344 (8.8×) | 64 (6.1×) | 38 (3.0×) | 34 (3.3×) | 0.4–0.7 GiB |
 | Manyan `-jit` | 1,651 (1.8×) | 225 (1.7×) | 69 (1.7×) | 66 (1.7×) | 0.7–3.5 GiB |
 | Manyan | 1,715 (1.8×) | 227 (1.7×) | 68 (1.7×) | 67 (1.7×) | 0.7–3.4 GiB |
 | tla-mc | 1,594 (1.9×) | 228 (1.7×) | 94 (1.2×) | 76 (1.5×) | 0.4–1.4 GiB |
@@ -186,21 +191,24 @@ speed-up over TLC tuned (`-XX:+UseParallelGC`, 8 GiB heap):
 | Diodor | refused | refused | refused | refused | |
 
 Each time is the median of the cell's timed runs on the rig, pooled across
-experiments (exp-003, exp-004, exp-007, exp-009): 5, or 3 when the
+experiments (exp-003, exp-004, exp-007, exp-009; Veil's from exp-013
+alone, its Quint 0.35.1 checkers): 5, or 3 when the
 warm-up took over 2 min, 1 over 20 min; TLC tuned has 4 on 8 workers and
 10 on 32 and 64, TLC as Quint runs it 6 on 32. So the 1-worker column is
 one run but for Méharée, Veil and tla-mc `-compile` (3); each is within 3%
-of its warm-up. The ranges are in exp-003, exp-007 and exp-009.
+of its warm-up. The ranges are in exp-003, exp-007, exp-009 and exp-013.
+Veil's Quint 0.35.0 checkers took the same time within 5.3% on each
+`design_*` cell both timed (exp-013).
 
 **Finding F1's counterexample**, 32 workers (`design_fork`: TLC on one
 worker stops after 5,183,425 states, the 5,162,914 up to depth 15 and the
 first 20,511 it finds at depth 16; `design_secretmem` and `design_fallback`,
 with twice the states, rank the checkers in much the same order, but for
 TLC as Quint runs it, under a second behind Manyan there, and are one
-search, not two (Corpus): exp-003, exp-005, exp-007, exp-009). Median
-seconds over
-5 timed runs (3 for tlx, Diodor and warpspec) and speed-up over TLC, the
-distinct states explored before stopping, and the rate:
+search, not two (Corpus): exp-003, exp-005, exp-007, exp-009, exp-013).
+Median seconds over 5 timed runs (3 for tlx, Diodor and warpspec) and
+speed-up over TLC, the distinct states explored before stopping, and the
+rate:
 
 | Checker | `design_fork` | States explored | States/s | Peak RSS |
 | --- | ---: | ---: | ---: | ---: |
@@ -212,7 +220,7 @@ distinct states explored before stopping, and the rate:
 | Manyan `-jit` | 19.5 (0.78×) | 5.18 M | 0.27 M | 5.2 GiB |
 | tla-mc | 23.0 (0.66×) | 5.34 M | 0.23 M | 3.3 GiB |
 | everystate | 25.1 (0.60×) | 5.18 M | 0.21 M | 4.3 GiB |
-| Veil (Quint) | 73 (0.21×) | 13.26 M | 0.18 M | 5.5 GiB |
+| Veil (Quint) | 69.5 (0.22×) | 13.26 M | 0.19 M | 5.5 GiB |
 | tlx | 141 (0.11×) | 5.66 M | 0.04 M | 10.4 GiB |
 | tlx `-tlc` | 141 (0.11×) | 5.34 M | 0.04 M | 11.6 GiB |
 | Diodor | 351 (0.04×) | 5.18 M | 0.01 M | 16.9 GiB |
@@ -243,8 +251,8 @@ s, start-up included, except tlx's default mode (8 to 39 s, spent on its
 reduction analysis). From a cold cache, tla-mc `-compile` adds about 19 s of
 compilation per spec, and Méharée 5.6 s on the rig: 4.8 s for its front end
 over the whole corpus, once, and 0.8 s for the configuration's checker.
-Veil adds 50 to 54 s for any configuration, measured on an idle laptop
-(exp-011).
+Veil adds 48 to 55 s for any configuration, measured on an idle laptop
+(exp-011 with Quint 0.35.0, exp-013 with 0.35.1).
 TLC on 32 or 64 workers returned a counterexample 1 to 3 states longer than
 the shortest in 168 of its 240 mutant runs, however it was run; every other
 checker returned a shortest one (exp-007).
@@ -268,8 +276,8 @@ runs it, TLC takes 1 to 18% longer than the tuned TLC on `design_core` and
 64, with less than half the memory on the whole state space (exp-007).
 Méharée shows how much is left: 13 to 17 times TLC on the whole state
 space in 0.6 to 0.7 GiB, 5.4 to 5.6 times on the counterexamples with 32
-workers, from a 5.6 s build (exp-009); it is not released, and reads only
-the constructs Oubliette uses.
+workers, from a 5.6 s build (exp-009); it is not released, and the commit
+timed read only the constructs Oubliette uses.
 
 TLC on 64 workers is bimodal: a third of its runs take a quarter to a
 third longer, from TLC's own work, not another process (exp-004); the table
@@ -312,7 +320,7 @@ current one). Méharée is not published: its rows cannot be reproduced from
 outside until it is, and exp-009's records are the evidence.
 
 On the rig (Ubuntu 24.04, x86-64), with Veil's compiled checkers copied into
-`_runs/cache/veil/` from the laptop's admission:
+`_runs/cache/veil/` from the laptop's builds:
 
     loginctl enable-linger                   # once: user units outlive the ssh session
     scripts/rig-setup.sh && . scripts/rig-env.sh

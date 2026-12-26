@@ -58,9 +58,9 @@
 <line x1="442.0" x2="455.9" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
 <circle cx="442.0" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
 <circle cx="455.9" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="471.4" x2="426.5" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="471.4" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="426.5" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="471.5" x2="427.8" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="471.5" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="427.8" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
 <line x1="401.6" x2="398.1" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
 <circle cx="401.6" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
 <circle cx="398.1" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
@@ -123,9 +123,9 @@
 <line x1="807.7" x2="776.2" y1="158" y2="158" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
 <circle cx="807.7" cy="158" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
 <circle cx="776.2" cy="158" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
-<line x1="782.1" x2="664.1" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
-<circle cx="782.1" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
-<circle cx="664.1" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
+<line x1="782.0" x2="666.4" y1="184" y2="184" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
+<circle cx="782.0" cy="184" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
+<circle cx="666.4" cy="184" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
 <line x1="779.8" x2="723.1" y1="210" y2="210" stroke="#383835" stroke-width="2" stroke-linecap="round"/>
 <circle cx="779.8" cy="210" r="4.5" fill="#1a1a19" stroke="#256abf" stroke-width="2.5"/>
 <circle cx="723.1" cy="210" r="5.5" fill="#9ec5f4" stroke="#1a1a19" stroke-width="2"/>
