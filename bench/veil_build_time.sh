@@ -65,7 +65,8 @@ for k in "$out"/kept/*/checker; do
   [ -f "$k" ] || continue
   h=$(sha256sum <"$k" | cut -d' ' -f1)
   m=$(for c in _runs/cache/veil/*/checker; do
-        [ "$(sha256sum <"$c" | cut -d' ' -f1)" = "$h" ] && basename "$(dirname "$c")"
+        [ -f "$c" ] && [ "$(sha256sum <"$c" | cut -d' ' -f1)" = "$h" ] &&
+          basename "$(dirname "$c")"
       done | head -1)
   if [ -n "$m" ]; then echo "kept $(basename "$(dirname "$k")") is $m's cached checker"
   else echo "kept $(basename "$(dirname "$k")") matches no cached checker: left in $out/kept"; unmatched=1; fi

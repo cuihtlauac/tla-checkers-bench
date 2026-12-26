@@ -10,7 +10,10 @@
 # container's checkers run through bench/in-container.sh (no network, MEM
 # cap); Veil and Méharée run on the host, in a systemd scope with the same
 # memory cap (uncapped, Veil took 9.2 GB on design_secretmem and ran the
-# laptop out of memory on design_fallback).
+# laptop out of memory on design_fallback). The scope holds bench/run.sh
+# too: OOMPolicy=continue keeps systemd from stopping the whole scope when
+# the kernel kills the checker at the cap, so that run.sh survives to record
+# the run as killed (with systemd's default, stop, no record was written).
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -45,7 +48,7 @@ for cfg in "${configs[@]}"; do
     mem=${MEM:-8g}
     # podman takes 8g, systemd only 8G
     run=(systemd-run --user --scope -q -p "MemoryMax=${mem^^}" -p MemorySwapMax=0
-      bench/run.sh)
+      -p OOMPolicy=continue bench/run.sh)
     case $checker in veil|meharee) ;; *) run=(bench/in-container.sh) ;; esac
     "${run[@]}" --timeout "$timeout" --out _runs/admission.jsonl \
       ${mode:+--mode "$mode"} "$checker" "$cfg" "$workers" 2>&1 | grep -v BoltDB
